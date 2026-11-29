@@ -1,35 +1,20 @@
-vim.pack.add { 'https://github.com/folke/snacks.nvim' }
+vim.pack.add {
+  'https://github.com/folke/snacks.nvim',
+  'https://github.com/MaximilianLloyd/ascii.nvim',
+}
 
-local header = [[
-███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗
-████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║
-██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║
-██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║
-██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║
-╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝]]
-
-local function colored_header()
-  local lines = vim.split(header, '\n')
-  local chunks = {}
-  for i, line in ipairs(lines) do
-    for ch in line:gmatch '[%z\1-\127\194-\244][\128-\191]*' do
-      local hl = (ch == '█') and 'SnacksDashboardHeader' or 'SnacksDashboardHeaderShadow'
-      table.insert(chunks, { ch, hl = hl })
-    end
-    if i < #lines then table.insert(chunks, { '\n' }) end
-  end
-  return chunks
-end
+local ascii = require('ascii')
 
 require('snacks').setup {
   lazygit = { enabled = true },
   dashboard = {
     enabled = true,
     sections = {
-      { text = colored_header(), align = 'center', padding = 2 },
+      { section = 'header', padding = 2 },
       { section = 'keys', gap = 1, padding = 1 },
     },
     preset = {
+      header = table.concat(ascii.art.text.neovim.sharp, '\n'),
       keys = {
         { icon = ' ', key = 'f', desc = 'Find File', action = ':Telescope find_files' },
         { icon = ' ', key = 'n', desc = 'New File', action = ':ene | startinsert' },
@@ -43,7 +28,6 @@ require('snacks').setup {
 }
 
 vim.api.nvim_set_hl(0, 'SnacksDashboardHeader', { fg = '#fd9353' })
-vim.api.nvim_set_hl(0, 'SnacksDashboardHeaderShadow', { fg = '#5ad4e6' })
 vim.api.nvim_set_hl(0, 'SnacksDashboardIcon', { fg = '#7bd88f' })
 vim.api.nvim_set_hl(0, 'SnacksDashboardDesc', { fg = '#f7f1ff' })
 vim.api.nvim_set_hl(0, 'SnacksDashboardKey', { fg = '#5ad4e6', bold = true })
