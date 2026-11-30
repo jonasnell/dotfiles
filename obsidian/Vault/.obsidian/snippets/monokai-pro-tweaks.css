@@ -1,0 +1,17 @@
+/* Make color of table borders,  line-separators and indentation guides brighter */
+body {
+  --table-border-color: rgb(var(--mono-overlay1));
+  --hr-color: rgb(var(--mono-overlay1));
+  --indentation-guide-color-active: rgb(var(--mono-subtext0)) !important;
+}
+
+/* List bullet markers: Live Preview dot and reading/source markers */
+.list-bullet::after {
+  background-color: rgb(var(--mono-overlay1)) !important;
+}
+
+.cm-formatting-list,
+.markdown-rendered li::marker {
+  color: rgb(var(--mono-overlay1)) !important;
+}
+

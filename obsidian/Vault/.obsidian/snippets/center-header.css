@@ -1,0 +1,10 @@
+/* Center the path/title container */
+.view-header-title-container {
+  justify-content: center;
+  text-align: center;
+}
+
+/* Ensure the text itself centers if it takes full width */
+.view-header-title {
+  text-align: center;
+}

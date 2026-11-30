@@ -1,0 +1,14 @@
+/* Vim cursors: White styling restricted to the active pane */
+.cm-focused .cm-fat-cursor {
+  background-color: #ffffff !important;
+}
+
+.cm-focused .cm-cursor {
+  border-left-color: #ffffff !important;
+}
+
+/* Sync Vim block cursor blink rate with KDE Plasma's 1s system rate */
+.cm-focused .cm-cursorLayer {
+  animation-duration: 1s !important;
+}
+

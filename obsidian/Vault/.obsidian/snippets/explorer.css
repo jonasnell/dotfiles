@@ -1,0 +1,58 @@
+/* Monospace font for File Explorer */
+.nav-files-container { font-family: var(--font-monospace); }
+
+/* Compact, neo-tree-style File Explorer */
+.nav-file-title,
+.nav-folder-title {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  line-height: 1.3;
+  font-size: 0.9em;
+}
+
+/* Hide folder collapse arrows */
+.nav-folder-title .collapse-icon,
+.nav-folder-collapse-indicator {
+  display: none !important;
+}
+
+/* Monokai Pro (Filter Spectrum) rainbow top-level folders */
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path="Cheat Sheets"]) { --rainbow-color: rgb(252, 97, 141); }  /* Red / Pink */
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path="JGU"]) { --rainbow-color: rgb(252, 229, 102); } /* Yellow */
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path="TU"]) { --rainbow-color: rgb(123, 216, 143); } /* Green */
+.nav-files-container > div > .nav-folder:has(> .nav-folder-title[data-path="Unterschiedliches"]) { --rainbow-color: rgb(90, 212, 230); }  /* Blue / Cyan */
+
+/* Apply rainbow color to top-level folder text */
+.nav-files-container > div > .nav-folder > .nav-folder-title .nav-folder-title-content {
+  color: var(--rainbow-color);
+  font-weight: 600;
+}
+
+/* Apply rainbow color to Iconize's closed-folder SVG (inherits to subfolders) */
+.nav-folder > .nav-folder-title .iconize-icon,
+.nav-folder > .nav-folder-title .iconize-icon svg {
+  color: var(--rainbow-color, rgb(90, 212, 230)) !important;
+  stroke: var(--rainbow-color, rgb(90, 212, 230)) !important;
+}
+
+/* Open folder icon (inherits rainbow color) */
+.nav-folder:not(.is-collapsed) > .nav-folder-title .iconize-icon svg {
+  display: none;
+}
+
+.nav-folder:not(.is-collapsed) > .nav-folder-title .iconize-icon::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  background-color: var(--rainbow-color, rgb(90, 212, 230));
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
