@@ -1,6 +1,6 @@
 {
   "id": "vim-shortcuts",
-  "name": "vim-shortcuts",
+  "name": "Vim Shortcuts",
   "version": "1.1.0",
   "minAppVersion": "1.4.0",
   "description": "Lightweight Vim & workflow shortcuts: zg (add word to dictionary), zw/zug (remove word), <Space>a (copy entire note), Ctrl+N/Ctrl+P (navigate menus & popups), PDF page navigation, and Notebook Navigator auto-close on keyboard open/focus (Enter/l).",
