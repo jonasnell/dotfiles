@@ -52,13 +52,15 @@ module.exports = class VimShortcuts extends Plugin {
       })
     );
 
-    // ArrowRight / ArrowLeft when a PDF pane is focused (repeats when held)
+    // ArrowRight / ArrowLeft and Space+e when a PDF pane is focused
     this.registerDomEvent(
       window,
       "keydown",
       (evt) => {
         if (evt.ctrlKey || evt.metaKey || evt.altKey || evt.shiftKey) return;
-        if (evt.key !== "ArrowRight" && evt.key !== "ArrowLeft") return;
+        const isSpace = evt.key === " " || evt.code === "Space";
+        const isArrow = evt.key === "ArrowRight" || evt.key === "ArrowLeft";
+        if (!isSpace && !isArrow) return;
         if (document.querySelector(".modal-container, .menu, .prompt")) return;
         const el = document.activeElement;
         if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
@@ -67,7 +69,12 @@ module.exports = class VimShortcuts extends Plugin {
         if (!viewer) return;
         evt.preventDefault();
         evt.stopImmediatePropagation();
-        this.turnPage(viewer, evt.key === "ArrowRight" ? 1 : -1);
+
+        if (isSpace) {
+          this.startExplorerLeader();
+        } else {
+          this.turnPage(viewer, evt.key === "ArrowRight" ? 1 : -1);
+        }
       },
       { capture: true }
     );

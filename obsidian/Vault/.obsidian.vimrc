@@ -40,10 +40,6 @@ nmap zR :unfoldAll<CR>
 
 " === NAVIGATION ===
 
-" jumping between headings
-exmap nextHeading obcommand obsidian-editor-shortcuts:goToNextHeading
-exmap prevHeading obcommand obsidian-editor-shortcuts:goToPrevHeading
-
 " lsp-style navigation
 exmap followLink obcommand editor:follow-link
 exmap renameFile obcommand workspace:edit-file-title
