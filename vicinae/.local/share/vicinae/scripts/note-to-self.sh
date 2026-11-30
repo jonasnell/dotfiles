@@ -3,7 +3,7 @@
 # @vicinae.title Notes
 # @vicinae.packageName Telegram
 # @vicinae.description Send a note to your Telegram chat
-# @vicinae.mode compact
+# @vicinae.mode silent
 # @vicinae.icon 🗒️
 # @vicinae.argument1 { "type": "text", "placeholder": "Write a note..." }
 
@@ -17,7 +17,7 @@ source "$SECRETS_FILE"
 
 MESSAGE=$(printf '%b' "$1")
 
-RESPONSE=$(curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+RESPONSE=$(curl -s --max-time 10 -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
   --data-urlencode "chat_id=${CHAT_ID}" \
   --data-urlencode "text=${MESSAGE}")
 
@@ -27,4 +27,3 @@ else
   echo "Failed to send note"
   exit 1
 fi
-
