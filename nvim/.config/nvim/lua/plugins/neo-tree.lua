@@ -4,8 +4,16 @@ vim.pack.add {
   'https://github.com/MunifTanjim/nui.nvim',
 }
 
-vim.keymap.set('n', '<leader>e', '<Cmd>Neotree dir=. toggle reveal<CR>', { desc = 'Toggle [E]xplorer', silent = true })
-vim.keymap.set('n', '\\', '<Cmd>Neotree reveal<CR>', { desc = 'NeoTree reveal', silent = true })
+-- <leader>e: Project / Git root (falls back to cwd)
+vim.keymap.set('n', '<leader>e', function()
+  local root = vim.fs.root(0, { '.git' }) or vim.uv.cwd()
+  require('neo-tree.command').execute { toggle = true, dir = root, reveal = true }
+end, { desc = 'Toggle [E]xplorer (Root Dir)', silent = true })
+
+-- <leader>E: Current working directory (cwd)
+vim.keymap.set('n', '<leader>E', function()
+  require('neo-tree.command').execute { toggle = true, dir = vim.uv.cwd(), reveal = true }
+end, { desc = 'Toggle [E]xplorer (cwd)', silent = true })
 
 require('neo-tree').setup {
   window = {
@@ -17,7 +25,13 @@ require('neo-tree').setup {
     },
   },
   filesystem = {
+    bind_to_cwd = false,
     follow_current_file = { enabled = true },
+    filtered_items = {
+      hide_dotfiles = false,
+      hide_gitignored = true,
+      never_show = { '.git', '.DS_Store' },
+    },
   },
 }
 
