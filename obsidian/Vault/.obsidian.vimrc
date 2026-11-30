@@ -43,8 +43,6 @@ nmap zR :unfoldAll<CR>
 " jumping between headings
 exmap nextHeading obcommand obsidian-editor-shortcuts:goToNextHeading
 exmap prevHeading obcommand obsidian-editor-shortcuts:goToPrevHeading
-nnoremap <C-j> :nextHeading<CR>
-nnoremap <C-k> :prevHeading<CR>
 
 " lsp-style navigation
 exmap followLink obcommand editor:follow-link
@@ -73,10 +71,8 @@ nmap <Space>sv :splitV<CR>
 nmap <Space>sh :splitH<CR>
 nmap <Space>q :closeTab<CR>
 
-" file explorer & sidebars
-exmap openExplorer obcommand notebook-navigator:open
+" toggle right sidabar
 exmap toggleRightSidebar obcommand app:toggle-right-sidebar
-nmap <Space>e :openExplorer<CR>
 nmap <Space>r :toggleRightSidebar<CR>
 
 " fuzzy find & search

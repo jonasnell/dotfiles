@@ -1,11 +1,13 @@
-const { Plugin, Notice, FileView } = require("obsidian");
+const { Plugin, Notice, FileView, Scope } = require("obsidian");
 
 module.exports = class VimShortcuts extends Plugin {
   onload() {
     this.vimReady = false;
     this.lastPdfLeaf = null;
-    this.wasFocusInLeftSidebar = false;
-    this.lastPointerTime = 0;
+    this.leaderScope = null;
+    this.leaderTimer = null;
+    this.explorerSpaceHandler = null;
+    this.explorerScope = null;
 
     this.addCommand({
       id: "pdf-next-page",
@@ -38,83 +40,16 @@ module.exports = class VimShortcuts extends Plugin {
       return this.origPushScope(scope);
     };
 
-    this.app.workspace.onLayoutReady(() => this.registerVim());
+    this.app.workspace.onLayoutReady(() => {
+      this.registerVim();
+      this.patchExplorerScope();
+    });
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
         this.registerVim();
+        this.patchExplorerScope();
         if (leaf?.view?.getViewType?.() === "pdf") this.lastPdfLeaf = leaf;
       })
-    );
-
-    // Track mouse clicks so clicking a file in the sidebar doesn't auto-collapse it
-    this.registerDomEvent(
-      window,
-      "pointerdown",
-      () => { this.lastPointerTime = Date.now(); },
-      { capture: true }
-    );
-
-    // Auto-collapse left sidebar when moving focus back to the editor via keyboard
-    this.registerDomEvent(document, "focusin", (evt) => {
-      const leftEl = this.app.workspace.leftSplit?.containerEl;
-      const rootEl = this.app.workspace.rootSplit?.containerEl;
-
-      if (leftEl?.contains(evt.target)) {
-        this.wasFocusInLeftSidebar = true;
-      } else if (this.wasFocusInLeftSidebar && rootEl?.contains(evt.target)) {
-        this.wasFocusInLeftSidebar = false;
-        if (Date.now() - this.lastPointerTime > 300) {
-          this.app.workspace.leftSplit?.collapse();
-        }
-      } else {
-        this.wasFocusInLeftSidebar = false;
-      }
-    });
-
-    // Make Enter and 'l' (in file list) both open the file, collapse the sidebar, and focus the editor
-    this.registerDomEvent(
-      window,
-      "keydown",
-      (evt) => {
-        if (!evt.isTrusted || evt.ctrlKey || evt.metaKey || evt.altKey || evt.shiftKey) return;
-        const k = evt.key.toLowerCase();
-        if (k !== "l" && evt.key !== "Enter") return;
-        if (document.querySelector(".modal-container, .menu, .prompt")) return;
-
-        const el = document.activeElement;
-        if (!el || el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) return;
-
-        const leftEl = this.app.workspace.leftSplit?.containerEl;
-        if (!leftEl?.contains(el)) return;
-
-        if (k === "l") {
-          const isListPane = Boolean(
-            el.closest(".nn-list-pane") ||
-            leftEl.querySelector('.nn-list-pane.nn-focused, .nn-list-pane:focus-within, [data-focus-pane="files"]')
-          );
-          if (!isListPane) return;
-
-          evt.preventDefault();
-          evt.stopImmediatePropagation();
-          evt.target.dispatchEvent(
-            new KeyboardEvent("keydown", {
-              key: "Enter",
-              code: "Enter",
-              bubbles: true,
-              cancelable: true,
-            })
-          );
-        }
-
-        setTimeout(() => {
-          this.wasFocusInLeftSidebar = false;
-          this.app.workspace.leftSplit?.collapse();
-          const leaf = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
-          if (leaf) this.app.workspace.setActiveLeaf(leaf, { focus: true });
-          this.app.workspace.activeEditor?.editor?.focus();
-        }, 50);
-      },
-      { capture: true }
     );
 
     // ArrowRight / ArrowLeft when a PDF pane is focused (repeats when held)
@@ -140,6 +75,11 @@ module.exports = class VimShortcuts extends Plugin {
 
   onunload() {
     if (this.origPushScope) this.app.keymap.pushScope = this.origPushScope;
+    if (this.leaderTimer) clearTimeout(this.leaderTimer);
+    if (this.leaderScope) this.app.keymap.popScope(this.leaderScope);
+    if (this.explorerScope && this.explorerSpaceHandler) {
+      this.explorerScope.unregister(this.explorerSpaceHandler);
+    }
   }
 
   registerVim() {
@@ -172,7 +112,99 @@ module.exports = class VimShortcuts extends Plugin {
     Vim.mapCommand("zw", "action", "dictremoveVisual", {}, { context: "visual" });
     Vim.mapCommand("zug", "action", "dictremoveVisual", {}, { context: "visual" });
     Vim.map("<Space>a", ":yankall<CR>", "normal");
+    Vim.defineEx("toggleexplorer", "", () => this.toggleExplorer());
+    Vim.map("<Space>e", ":toggleexplorer<CR>", "normal");
+    Vim.defineEx("findfiles", "", () => this.app.commands.executeCommandById("switcher:open"));
+    Vim.defineEx("findgrep", "", () => this.app.commands.executeCommandById("global-search:open"));
+    Vim.map("<Space>ff", ":findfiles<CR>", "normal");
+    Vim.map("<Space>fg", ":findgrep<CR>", "normal");
     this.vimReady = true;
+  }
+
+  patchExplorerScope() {
+    const explorerLeaf = this.app.workspace.getLeavesOfType("file-explorer")[0];
+    const scope = explorerLeaf?.view?.scope;
+    if (!scope || scope === this.explorerScope) return;
+
+    this.explorerScope = scope;
+    const handler = scope.register([], " ", (evt) => {
+      const el = document.activeElement;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      evt.preventDefault();
+      this.startExplorerLeader();
+      return false;
+    });
+
+    // Move to index 0 so it runs BEFORE Obsidian's built-in Space handler
+    const idx = scope.keys.indexOf(handler);
+    if (idx > 0) {
+      scope.keys.splice(idx, 1);
+      scope.keys.unshift(handler);
+    }
+    this.explorerSpaceHandler = handler;
+  }
+
+  startExplorerLeader() {
+    if (this.leaderScope) return;
+    const scope = new Scope();
+    this.leaderScope = scope;
+
+    const cleanup = () => {
+      if (this.leaderTimer) clearTimeout(this.leaderTimer);
+      this.leaderTimer = null;
+      if (this.leaderScope === scope) {
+        this.app.keymap.popScope(scope);
+        this.leaderScope = null;
+      }
+    };
+
+    scope.register([], "e", (evt) => {
+      evt.preventDefault();
+      cleanup();
+      this.toggleExplorer();
+      return false;
+    });
+
+    // Any other key cancels the leader wait
+    scope.register(null, null, () => {
+      cleanup();
+      return false;
+    });
+
+    this.app.keymap.pushScope(scope);
+    this.leaderTimer = setTimeout(cleanup, 600);
+  }
+
+  isExplorerFocused() {
+    const leftSplit = this.app.workspace.leftSplit;
+    if (!leftSplit || leftSplit.collapsed) return false;
+    const leftEl = leftSplit.containerEl;
+    if (leftEl?.contains(document.activeElement)) return true;
+    return Boolean(leftEl?.querySelector(".workspace-leaf.mod-active"));
+  }
+
+  toggleExplorer() {
+    const leftSplit = this.app.workspace.leftSplit;
+    if (leftSplit?.collapsed) {
+      if (this.app.workspace.getActiveFile()) {
+        this.app.commands.executeCommandById("file-explorer:reveal-active-file");
+      } else {
+        this.app.commands.executeCommandById("file-explorer:open");
+      }
+      const explorerLeaf = this.app.workspace.getLeavesOfType("file-explorer")[0];
+      if (explorerLeaf) {
+        this.app.workspace.setActiveLeaf(explorerLeaf, { focus: true });
+      }
+    } else {
+      leftSplit?.collapse();
+      const leaf = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
+      if (leaf) {
+        this.app.workspace.setActiveLeaf(leaf, { focus: true });
+        setTimeout(() => {
+          leaf.view?.editor?.focus();
+        }, 50);
+      }
+    }
   }
 
   modifyDict(action, selectedWord) {
