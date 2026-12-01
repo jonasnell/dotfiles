@@ -28,10 +28,15 @@
   font-weight: 600;
 }
 
-/* Add some padding to files-container to avoid clipping */
+/* Add spacing to files-container to avoid clipping */
 .nav-files-container > div {
-  padding-bottom: 24px;
   padding-top: 16px;
+}
+
+.nav-files-container > div::after {
+  content: "";
+  display: block;
+  height: 40px;
 }
 
 /* Apply rainbow color to Iconize's closed-folder SVG (inherits to subfolders) */
