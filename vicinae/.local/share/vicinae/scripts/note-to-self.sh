@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # @vicinae.schemaVersion 1
-# @vicinae.title Notes
+# @vicinae.title Note
 # @vicinae.packageName Telegram
 # @vicinae.description Send a note to your Telegram chat
 # @vicinae.mode silent

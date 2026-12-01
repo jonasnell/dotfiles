@@ -88,6 +88,7 @@
    "favorites": [
       "shortcuts:sct-432842b33373",
       "scripts:note-to-self.sh",
+      "scripts:multi-line-note.sh",
       "scripts:translate.sh"
    ],
    "fallbacks": [
@@ -152,6 +153,9 @@
             "customDirs": []
          },
          "entrypoints": {
+            "multi-line-note.sh": {
+               "alias": "nn"
+            },
             "note-to-self.sh": {
                "alias": "n"
             },
