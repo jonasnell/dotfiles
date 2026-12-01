@@ -42,7 +42,7 @@
       "system_info": false
    },
    "launcher_window": {
-      "opacity": 1,
+      "opacity": 0.9,
       "client_side_decorations": {
          "enabled": true,
          "rounding": 10,
