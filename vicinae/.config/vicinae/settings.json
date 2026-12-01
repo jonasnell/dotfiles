@@ -34,7 +34,7 @@
          "icon_theme": "auto"
       },
       "dark": {
-         "name": "one-dark",
+         "name": "monokai-pro-spectrum",
          "icon_theme": "Breeze"
       }
    },
@@ -42,7 +42,7 @@
       "system_info": false
    },
    "launcher_window": {
-      "opacity": 0.9,
+      "opacity": 1,
       "client_side_decorations": {
          "enabled": true,
          "rounding": 10,

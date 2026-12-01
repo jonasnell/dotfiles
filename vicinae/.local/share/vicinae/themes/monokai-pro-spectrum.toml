@@ -1,0 +1,24 @@
+[meta]
+version = 1
+name = "Monokai Pro (Filter Spectrum)"
+description = "Monokai Pro Filter Spectrum color palette for Vicinae"
+variant = "dark"
+inherits = "vicinae-dark"
+
+[colors.core]
+background = "#262626"
+secondary_background = "#191919"
+foreground = "#f7f1ff"
+border = "#363537"
+accent = "#fce566"
+accent_foreground = "#262626"
+
+[colors.accents]
+red = "#fc618d"
+orange = "#fd9353"
+yellow = "#fce566"
+green = "#7bd88f"
+cyan = "#5ad4e6"
+blue = "#5ad4e6"
+purple = "#948ae3"
+magenta = "#fc618d"
