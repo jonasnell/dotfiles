@@ -13,6 +13,12 @@ vim.o.showmode = false       -- Hide mode (already shown in statusline)
 vim.o.ruler = false          -- Hide built-in ruler when statusline is hidden
 vim.o.laststatus = 3         -- Single global statusline across all splits
 vim.o.fillchars = 'eob: '    -- Hide ~ symbol on empty lines
+vim.o.guicursor = table.concat({
+  'n-v-c-sm:block-blinkwait700-blinkoff400-blinkon250',
+  'i-ci-ve:ver25-blinkwait700-blinkoff400-blinkon250',
+  'r-cr-o:hor20-blinkwait700-blinkoff400-blinkon250',
+  't:block-blinkon500-blinkoff500-TermCursor',
+}, ',')                      -- Enable blinking cursor shapes
 
 -- [[ Indentation ]]
 vim.o.tabstop = 2            -- Number of spaces a <Tab> counts for
