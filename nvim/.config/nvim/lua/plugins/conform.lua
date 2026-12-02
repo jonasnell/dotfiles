@@ -29,7 +29,9 @@ require('conform').setup {
   },
 }
 
-vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format { async = true } end, { desc = '[F]ormat buffer' })
+vim.keymap.set({ 'n', 'x' }, '<leader>cf', function()
+  require('conform').format { async = true, lsp_format = 'fallback' }
+end, { desc = '[C]ode [F]ormat' })
 
 vim.keymap.set('n', '<leader>tf', function()
   vim.g.disable_autoformat = not vim.g.disable_autoformat

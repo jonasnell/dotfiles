@@ -1,7 +1,7 @@
 -- Signature:
 --   vim.keymap.set(mode, lhs, rhs, opts)
 --
--- Modes (string or table of strings, e.g. { 'n', 'v' }):
+-- Modes (string or table of strings, e.g. { 'n', 'x' }):
 --   'n' = Normal          'i' = Insert          'c' = Command-line
 --   'v' = Visual + Select 'x' = Visual only     's' = Select only
 --   't' = Terminal        'o' = Operator-pending
@@ -18,35 +18,41 @@
 --
 -- Examples:
 --   vim.keymap.set('n', '<leader>w', '<cmd>w<CR>', { desc = 'Save file' })
---   vim.keymap.set({ 'n', 'v' }, '<leader>x', function() print('hi') end, { desc = 'Run Lua', silent = true })
+--   vim.keymap.set({ 'n', 'x' }, '<leader>x', function() print('hi') end, { desc = 'Run Lua', silent = true })
 
 -- [[ General & Files ]]
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlights' })
 vim.keymap.set('n', '<leader>w', '<cmd>w<CR>', { desc = '[W]rite file' })
-vim.keymap.set('n', '<leader>q', function() require('mini.bufremove').delete(0, false) end, { desc = '[Q]uit (close) buffer' })
 vim.keymap.set('n', '<leader>Q', '<cmd>qa<CR>', { desc = '[Q]uit all' })
 
 -- [[ Clipboard ]]
-vim.keymap.set({ 'n', 'v' }, '<leader>y', '"+y', { desc = 'Yank to clipboard' })
-vim.keymap.set('n', '<leader>yy', '"+yy', { desc = 'Yank line to clipboard' })
-vim.keymap.set('n', '<leader>Y', '"+Y', { desc = 'Yank line to clipboard (from cursor)' })
+vim.keymap.set({ 'n', 'x' }, '<leader>y', '"+y', { desc = 'Yank to clipboard' })
+vim.keymap.set('n', '<leader>Y', '"+Y', { desc = 'Yank to end of line to clipboard' })
 vim.keymap.set('n', '<leader>a', '<cmd>%y+<CR>', { desc = 'Yank all to clipboard' })
 
-vim.keymap.set({ 'n', 'v' }, '<leader>d', '"+d', { desc = 'Cut to clipboard' })
-vim.keymap.set('n', '<leader>dd', '"+dd', { desc = 'Cut line to clipboard' })
-vim.keymap.set('n', '<leader>D', '"+D', { desc = 'Cut line to clipboard (from cursor)' })
+vim.keymap.set({ 'n', 'x' }, '<leader>d', '"+d', { desc = 'Cut to clipboard' })
+vim.keymap.set({ 'n', 'x' }, '<leader>D', '"_d', { desc = 'Delete without overwriting register' })
 
-vim.keymap.set({ 'n', 'v' }, '<leader>p', '"+p', { desc = 'Paste after from clipboard' })
-vim.keymap.set({ 'n', 'v' }, '<leader>P', '"+P', { desc = 'Paste before from clipboard' })
+vim.keymap.set('n', '<leader>p', '"+p', { desc = 'Paste after from clipboard' })
+vim.keymap.set('n', '<leader>P', '"+P', { desc = 'Paste before from clipboard' })
+vim.keymap.set('x', '<leader>p', '"+p', { desc = 'Paste from clipboard' })
+vim.keymap.set('x', '<leader>P', '"+P', { desc = 'Paste from clipboard (keep register)' })
 
 -- [[ Editing ]]
 vim.keymap.set('i', '<S-Tab>', '<C-d>', { desc = 'Unindent line' })
-vim.keymap.set('v', '<', '<gv', { desc = 'Indent left and reselect' })
-vim.keymap.set('v', '>', '>gv', { desc = 'Indent right and reselect' })
-vim.keymap.set('v', 'J', ":m '>+1<CR>gv=gv", { desc = 'Move selection down' })
-vim.keymap.set('v', 'K', ":m '<-2<CR>gv=gv", { desc = 'Move selection up' })
+vim.keymap.set('x', '<', '<gv', { desc = 'Indent left and reselect' })
+vim.keymap.set('x', '>', '>gv', { desc = 'Indent right and reselect' })
+vim.keymap.set('x', 'J', ":m '>+1<CR>gv=gv", { desc = 'Move selection down', silent = true })
+vim.keymap.set('x', 'K', ":m '<-2<CR>gv=gv", { desc = 'Move selection up', silent = true })
+vim.keymap.set('n', '<leader>r', [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = '[R]eplace word under cursor' })
+
+vim.keymap.set('i', ',', ',<c-g>u')
+vim.keymap.set('i', '.', '.<c-g>u')
+vim.keymap.set('i', ';', ';<c-g>u')
 
 -- [[ Navigation & Scrolling ]]
+vim.keymap.set({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", { desc = 'Move down (wrapped lines)', expr = true, silent = true })
+vim.keymap.set({ 'n', 'x' }, 'k', "v:count == 0 ? 'gk' : 'k'", { desc = 'Move up (wrapped lines)', expr = true, silent = true })
 vim.keymap.set('n', '<C-u>', '<C-u>zz', { desc = 'Scroll up and center' })
 vim.keymap.set('n', '<C-d>', '<C-d>zz', { desc = 'Scroll down and center' })
 vim.keymap.set('n', 'n', 'nzzzv', { desc = 'Next search match (centered)' })
@@ -56,6 +62,16 @@ vim.keymap.set('n', 'N', 'Nzzzv', { desc = 'Prev search match (centered)' })
 vim.keymap.set('n', '<S-h>', '<cmd>bprevious<CR>', { desc = 'Previous buffer' })
 vim.keymap.set('n', '<S-l>', '<cmd>bnext<CR>', { desc = 'Next buffer' })
 vim.keymap.set('n', '<leader>bb', '<cmd>e #<CR>', { desc = 'Switch to alternate buffer' })
+vim.keymap.set('n', '<leader>bd', function() require('mini.bufremove').delete(0, false) end, { desc = '[B]uffer [D]elete' })
+vim.keymap.set('n', '<leader>bD', function() require('mini.bufremove').delete(0, true) end, { desc = '[B]uffer [D]elete (force)' })
+vim.keymap.set('n', '<leader>bo', function()
+  local current = vim.api.nvim_get_current_buf()
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if buf ~= current and vim.bo[buf].buflisted then
+      require('mini.bufremove').delete(buf, false)
+    end
+  end
+end, { desc = 'Delete [O]ther buffers' })
 
 -- [[ Windows & Splits ]]
 vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
@@ -68,6 +84,11 @@ vim.keymap.set('n', '<C-Down>', '<cmd>resize -2<CR>', { desc = 'Decrease window 
 vim.keymap.set('n', '<C-Left>', '<cmd>vertical resize -2<CR>', { desc = 'Decrease window width' })
 vim.keymap.set('n', '<C-Right>', '<cmd>vertical resize +2<CR>', { desc = 'Increase window width' })
 
+vim.keymap.set('n', '<leader>sv', '<C-w>v', { desc = '[S]plit [V]ertically' })
+vim.keymap.set('n', '<leader>sh', '<C-w>s', { desc = '[S]plit [H]orizontally' })
+vim.keymap.set('n', '<leader>se', '<C-w>=', { desc = '[S]plits [E]qual size' })
+vim.keymap.set('n', '<leader>sx', '<C-w>c', { desc = '[S]plit close' })
+
 -- [[ Toggles ]]
 vim.keymap.set('n', '<leader>ts', function()
   vim.wo.spell = not vim.wo.spell
@@ -79,6 +100,26 @@ vim.keymap.set('n', '<leader>tl', function()
   vim.notify('Line wrap: ' .. (vim.wo.wrap and 'ON' or 'OFF'))
 end, { desc = '[T]oggle [L]ine wrap' })
 
+vim.keymap.set('n', '<leader>td', function()
+  local enabled = not vim.diagnostic.is_enabled()
+  vim.diagnostic.enable(enabled)
+  vim.notify('Diagnostics: ' .. (enabled and 'ON' or 'OFF'))
+end, { desc = '[T]oggle [D]iagnostics' })
+
 -- [[ Diagnostics & Terminal ]]
-vim.keymap.set('n', '<leader>drq', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+
+vim.keymap.set('n', ']e', function()
+  vim.diagnostic.jump { count = 1, severity = vim.diagnostic.severity.ERROR }
+end, { desc = 'Next [E]rror' })
+vim.keymap.set('n', '[e', function()
+  vim.diagnostic.jump { count = -1, severity = vim.diagnostic.severity.ERROR }
+end, { desc = 'Prev [E]rror' })
+vim.keymap.set('n', ']w', function()
+  vim.diagnostic.jump { count = 1, severity = vim.diagnostic.severity.WARN }
+end, { desc = 'Next [W]arning' })
+vim.keymap.set('n', '[w', function()
+  vim.diagnostic.jump { count = -1, severity = vim.diagnostic.severity.WARN }
+end, { desc = 'Prev [W]arning' })
+
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })

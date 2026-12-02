@@ -7,12 +7,12 @@ vim.pack.add {
 -- <leader>e: Project / Git root (falls back to cwd)
 vim.keymap.set('n', '<leader>e', function()
   local root = vim.fs.root(0, { '.git' }) or vim.uv.cwd()
-  require('neo-tree.command').execute { toggle = true, dir = root, reveal = true }
+  require('neo-tree.command').execute { toggle = true, dir = root }
 end, { desc = 'Toggle [E]xplorer (Root Dir)', silent = true })
 
 -- <leader>E: Current working directory (cwd)
 vim.keymap.set('n', '<leader>E', function()
-  require('neo-tree.command').execute { toggle = true, dir = vim.uv.cwd(), reveal = true }
+  require('neo-tree.command').execute { toggle = true, dir = vim.uv.cwd() }
 end, { desc = 'Toggle [E]xplorer (cwd)', silent = true })
 
 require('neo-tree').setup {

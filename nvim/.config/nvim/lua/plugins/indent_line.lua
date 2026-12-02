@@ -8,7 +8,7 @@ local highlight = {
   'Purple',
 }
 
-local hooks = require 'ibl.hooks'
+local hooks = require('ibl.hooks')
 
 hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
   vim.api.nvim_set_hl(0, 'Red', { fg = '#432B32' })

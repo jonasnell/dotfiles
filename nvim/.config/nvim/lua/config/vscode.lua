@@ -13,30 +13,29 @@ vim.o.smartcase = true
 
 -- [[ Keymaps ]]
 -- Disable default functionality of <Space>
-vim.keymap.set({ 'n', 'v', 'o' }, '<Space>', '<Nop>', { silent = true })
+vim.keymap.set({ 'n', 'x', 'o' }, '<Space>', '<Nop>', { silent = true })
 
--- Quickly yank to system clipboard
-vim.keymap.set({ 'n', 'v' }, '<leader>y', '"+y', { desc = 'Yank to clipboard' })
-vim.keymap.set('n', '<leader>yy', '"+yy', { desc = 'Yank line to clipboard' })
-vim.keymap.set('n', '<leader>Y', '"+Y', { desc = 'Yank line to clipboard (from cursor)' })
+-- System clipboard
+vim.keymap.set({ 'n', 'x' }, '<leader>y', '"+y', { desc = 'Yank to clipboard' })
+vim.keymap.set('n', '<leader>Y', '"+Y', { desc = 'Yank to end of line to clipboard' })
 vim.keymap.set('n', '<leader>a', '<cmd>%y+<CR>', { desc = 'Yank all to clipboard' })
 
--- Quickly cut to system clipboard
-vim.keymap.set({ 'n', 'v' }, '<leader>d', '"+d', { desc = 'Cut to clipboard' })
-vim.keymap.set('n', '<leader>dd', '"+dd', { desc = 'Cut line to clipboard' })
-vim.keymap.set('n', '<leader>D', '"+D', { desc = 'Cut line to clipboard (from cursor)' })
+vim.keymap.set({ 'n', 'x' }, '<leader>d', '"+d', { desc = 'Cut to clipboard' })
+vim.keymap.set({ 'n', 'x' }, '<leader>D', '"_d', { desc = 'Delete without overwriting register' })
 
--- Quickly paste from system clipboard
-vim.keymap.set({ 'n', 'v' }, '<leader>p', '"+p', { desc = 'Paste after from clipboard' })
-vim.keymap.set({ 'n', 'v' }, '<leader>P', '"+P', { desc = 'Paste before from clipboard' })
+vim.keymap.set({ 'n', 'x' }, '<leader>p', '"+p', { desc = 'Paste from clipboard' })
+vim.keymap.set({ 'n', 'x' }, '<leader>P', '"+P', { desc = 'Paste from clipboard (before / keep register)' })
 
 -- Stay in visual mode after indenting
-vim.keymap.set('v', '<', '<gv', { desc = 'Indent left and re-select' })
-vim.keymap.set('v', '>', '>gv', { desc = 'Indent right and re-select' })
+vim.keymap.set('x', '<', '<gv', { desc = 'Indent left and re-select' })
+vim.keymap.set('x', '>', '>gv', { desc = 'Indent right and re-select' })
 
--- -- Center screen when scrolling with <C-u> and <C-d>
+-- Center screen when scrolling and searching
 vim.keymap.set('n', '<C-u>', '<C-u>zz')
 vim.keymap.set('n', '<C-d>', '<C-d>zz')
+vim.keymap.set('n', 'n', 'nzzzv')
+vim.keymap.set('n', 'N', 'Nzzzv')
+
 
 -- Clear highlights on search when pressing <Esc> in normal mode
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
