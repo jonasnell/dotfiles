@@ -10,7 +10,7 @@ DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/vicinae"
 source "$DATA_DIR/secrets.env" 2>/dev/null || { echo "Missing secrets.env"; exit 1; }
 
 DRAFT="$DATA_DIR/draft.md"
-wezterm start --always-new-process -- "${EDITOR:-nvim}" "$DRAFT" >/dev/null 2>&1
+kitty -- "${EDITOR:-nvim}" "$DRAFT" >/dev/null 2>&1
 
 if ! grep -q '[^[:space:]]' "$DRAFT" 2>/dev/null; then
   rm -f "$DRAFT"
