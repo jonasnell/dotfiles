@@ -10,6 +10,7 @@ mkdir -p "$HOME/.config" "$HOME/.local/share" "$HOME/.local/share/vicinae" "$HOM
 
 ALL_PACKAGES=(
     bash
+    kitty
     konsole
     nvim
     obsidian
