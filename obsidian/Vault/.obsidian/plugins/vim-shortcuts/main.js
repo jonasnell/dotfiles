@@ -5,7 +5,10 @@ module.exports = class VimShortcuts extends Plugin {
     this.lastPdfLeaf = null;
     this.leaderTrie = { children: new Map(), action: null };
     this.leaderState = null;
+    this.leaderStartEvt = null;
     this.vimrcMtime = null;
+    this.explorerScope = null;
+    this.explorerSpaceHandler = null;
 
     this.addCommand({ id: "pdf-next-page", name: "PDF: Next page", repeatable: true, checkCallback: (c) => this.stepPdf(c, 1) });
     this.addCommand({ id: "pdf-prev-page", name: "PDF: Previous page", repeatable: true, checkCallback: (c) => this.stepPdf(c, -1) });
@@ -29,10 +32,14 @@ module.exports = class VimShortcuts extends Plugin {
       return this.origPushScope(scope);
     };
 
-    this.app.workspace.onLayoutReady(() => this.loadVimrcLeaders());
+    this.app.workspace.onLayoutReady(() => {
+      this.loadVimrcLeaders();
+      this.patchExplorerScope();
+    });
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
         this.cancelLeader();
+        this.patchExplorerScope();
         if (leaf?.view?.getViewType?.() === "pdf") this.lastPdfLeaf = leaf;
       })
     );
@@ -46,7 +53,7 @@ module.exports = class VimShortcuts extends Plugin {
       window,
       "keydown",
       (evt) => {
-        if (evt.isComposing) return;
+        if (evt.isComposing || evt === this.leaderStartEvt) return;
         if (this.leaderState) return this.handleLeaderKey(evt);
         if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
 
@@ -63,7 +70,7 @@ module.exports = class VimShortcuts extends Plugin {
         if (isSpace) {
           evt.preventDefault();
           evt.stopImmediatePropagation();
-          return this.startLeader();
+          return this.startLeader(evt);
         }
 
         const viewer = this.getPdfViewer(true);
@@ -79,6 +86,29 @@ module.exports = class VimShortcuts extends Plugin {
   onunload() {
     if (this.origPushScope) this.app.keymap.pushScope = this.origPushScope;
     this.cancelLeader();
+    if (this.explorerScope && this.explorerSpaceHandler) {
+      this.explorerScope.unregister(this.explorerSpaceHandler);
+    }
+  }
+
+  patchExplorerScope() {
+    const scope = this.app.workspace.getLeavesOfType("file-explorer")[0]?.view?.scope;
+    if (!scope || scope === this.explorerScope) return;
+    this.explorerScope = scope;
+    const handler = scope.register([], " ", (evt) => {
+      if (this.leaderState) return this.handleLeaderKey(evt), false;
+      if (this.isTypingOrModal()) return;
+      evt.preventDefault();
+      evt.stopImmediatePropagation();
+      this.startLeader(evt);
+      return false;
+    });
+    const idx = scope.keys?.indexOf(handler);
+    if (idx > 0) {
+      scope.keys.splice(idx, 1);
+      scope.keys.unshift(handler);
+    }
+    this.explorerSpaceHandler = handler;
   }
 
   isTypingOrModal() {
@@ -133,9 +163,10 @@ module.exports = class VimShortcuts extends Plugin {
     return root;
   }
 
-  startLeader() {
+  startLeader(evt = null) {
     this.cancelLeader();
     if (!this.leaderTrie.children.size) return;
+    this.leaderStartEvt = evt;
     this.leaderState = { node: this.leaderTrie, timer: null };
     this.resetLeaderTimer();
   }
@@ -151,6 +182,7 @@ module.exports = class VimShortcuts extends Plugin {
   }
 
   cancelLeader() {
+    this.leaderStartEvt = null;
     if (!this.leaderState) return;
     clearTimeout(this.leaderState.timer);
     this.leaderState = null;
