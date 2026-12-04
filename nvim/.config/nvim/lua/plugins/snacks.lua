@@ -7,6 +7,7 @@ local ascii = require('ascii')
 
 require('snacks').setup {
   lazygit = { enabled = true },
+  -- notifier = { enabled = true },
   dashboard = {
     enabled = true,
     sections = {
@@ -21,6 +22,7 @@ require('snacks').setup {
         { icon = ' ', key = 'g', desc = 'Find Text', action = ':Telescope live_grep' },
         { icon = ' ', key = 'r', desc = 'Recent Files', action = ':Telescope oldfiles' },
         { icon = ' ', key = 'c', desc = 'Config', action = ":lua require('telescope.builtin').find_files({ cwd = vim.fn.stdpath('config') })" },
+        { icon = '󰏗 ', key = 'u', desc = 'Update Plugins', action = ':lua vim.pack.update()' },
         { icon = ' ', key = 'q', desc = 'Quit', action = ':qa' },
       },
     },
