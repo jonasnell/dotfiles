@@ -19,12 +19,7 @@ vim.o.cmdheight = 0
 vim.o.report = 99999
 vim.o.winborder = 'rounded'
 vim.o.fillchars = 'eob: '
-vim.o.guicursor = table.concat({
-  'n-v-c-sm:block-blinkwait700-blinkoff400-blinkon250',
-  'i-ci-ve:ver25-blinkwait700-blinkoff400-blinkon250',
-  'r-cr-o:hor20-blinkwait700-blinkoff400-blinkon250',
-  't:block-blinkon500-blinkoff500-TermCursor',
-}, ',')
+vim.opt.guicursor:append 'a:blinkwait1-blinkoff1-blinkon1'
 
 -- [[ Indentation ]]
 vim.o.tabstop = 2
