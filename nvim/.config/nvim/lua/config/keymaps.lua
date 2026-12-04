@@ -23,6 +23,8 @@
 -- [[ General & Files ]]
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlights' })
 vim.keymap.set('n', '<leader>w', '<cmd>w<CR>', { desc = '[W]rite file' })
+vim.keymap.set({ 'n', 'i', 'x' }, '<C-s>', '<cmd>w<CR><Esc>', { desc = 'Save file' })
+vim.keymap.set('n', '<leader>q', '<cmd>q<CR>', { desc = '[Q]uit window' })
 vim.keymap.set('n', '<leader>Q', '<cmd>qa<CR>', { desc = '[Q]uit all' })
 
 -- [[ Clipboard ]]
@@ -107,7 +109,8 @@ vim.keymap.set('n', '<leader>td', function()
 end, { desc = '[T]oggle [D]iagnostics' })
 
 -- [[ Diagnostics & Terminal ]]
-vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+vim.keymap.set('n', '<leader>cd', vim.diagnostic.open_float, { desc = '[C]ode [D]iagnostic float' })
+vim.keymap.set('n', '<leader>cD', vim.diagnostic.setloclist, { desc = '[C]ode [D]iagnostics list' })
 
 vim.keymap.set('n', ']e', function()
   vim.diagnostic.jump { count = 1, severity = vim.diagnostic.severity.ERROR }

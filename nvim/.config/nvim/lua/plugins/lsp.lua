@@ -87,7 +87,7 @@ vim.list_extend(ensure_installed, {
   'shfmt', -- Bash formatter
   'shellcheck', -- Used automatically by bashls for Bash linting
   'tex-fmt', -- Fast Rust LaTeX formatter
-  'prettier', -- Markdown formatter (manual <leader>f)
+  'prettier', -- Markdown formatter (manual <leader>cf)
 })
 require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
