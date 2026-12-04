@@ -7,7 +7,6 @@ local ascii = require('ascii')
 
 require('snacks').setup {
   lazygit = { enabled = true },
-  -- notifier = { enabled = true },
   dashboard = {
     enabled = true,
     sections = {
