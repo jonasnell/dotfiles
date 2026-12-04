@@ -1,0 +1,156 @@
+export default [
+    // Math mode
+    {trigger: "mk", replacement: "$$0$$1", options: "tw"},
+    {trigger: "dm", replacement: "$$\n$0\n$$", options: "tw"},
+    {trigger: /(^|\s)\$/, replacement: "[[0]]$$0$$1", options: "rtA"},
+    {trigger: "$$", replacement: "$$\n$0\n$", options: "mA", priority: 10},
+
+    // Text
+    {trigger: "wsk", replacement: "Wahrscheinlichkeit", options: "tw", priority: 10},
+    {
+        trigger: /^(?:(#{1,6})|([1-6])#)(\S*)[ \t]*/,
+        replacement: (match) => {
+            const hashes = match[1] || "#".repeat(Number(match[2]));
+            const slide = match[3];
+            return slide ? `${hashes} $0 (${slide})\n- $1` : `${hashes} $1 ($0)\n- $2`;
+        },
+        options: "rt",
+        flags: "m",
+    },
+
+    // Environments
+    {trigger: "(?<![\\\\a-zA-Z])(cases|align|aligned|gather|gathered|split|[pbvBV]?matrix)", replacement: "\\begin{[[0]]}\n$0\n\\end{[[0]]}", options: "rmw"},
+    {trigger: "array", replacement: "\\begin{array}{${0:l}}\n$1\n\\end{array}", options: "mw"},
+    {trigger: "beg", replacement: "\\begin{$0}\n$1\n\\end{$0}", options: "mw"},
+
+    // Common math constructs
+    {trigger: "sum", replacement: "\\sum_{${0:i}=${1:1}}^{${2:n}} $3", options: "mw"},
+    {trigger: "prod", replacement: "\\prod_{${0:i}=${1:1}}^{${2:n}} $3", options: "mw"},
+    {trigger: "int", replacement: "\\int_{${0:-\\infty}}^{${1:\\infty}} $2", options: "mw"},
+    {trigger: "lim", replacement: "\\lim_{${0:n} \\to ${1:\\infty}} $2", options: "mw"},
+    {trigger: "sq", replacement: "\\sqrt{$0}$1", options: "mw"},
+    {trigger: "len", replacement: "|$0|$1", options: "mw"},
+    {trigger: "abs", replacement: "\\left|$0\\right|$1", options: "mw"},
+    {trigger: "norm", replacement: "\\left\\|$0\\right\\|$1", options: "mw"},
+    {trigger: "//", replacement: "\\frac{$0}{$1}$2", options: "mA", priority: 10},
+    {trigger: /((\d*\\?[A-Za-z]+|\d+)(?:[\^_](?:\{[^{}]+\}|[A-Za-z0-9]))*)\//, replacement: "\\frac{[[0]]}{$0}$1", options: "rmA"},
+
+    // Auto-backslash commands
+    {trigger: "(?<![\\\\a-zA-Z])(${FUNC}|${SYMBOL})", replacement: "\\[[0]]", options: "rmw", priority: 1},
+    {trigger: "(?<![\\\\a-zA-Z])(mathrm|mathcal|mathbb|mathbf|mathit|mathsf|mathtt|textbf|textit|texttt|textrm|operatorname|sqrt|overline|underline|widehat|widetilde|overbrace|underbrace)", replacement: "\\[[0]]{$0}$1", options: "rmw", priority: 1},
+
+    // Shorthands
+    {trigger: "xor", replacement: "\\oplus", options: "mw"},
+    {trigger: "notin", replacement: "\\notin", options: "mw"},
+    {trigger: ".", replacement: "\\cdot", options: "mw"},
+    {trigger: "empt", replacement: "\\varnothing", options: "mw"},
+    {trigger: "fa", replacement: "\\forall", options: "mw"},
+    {trigger: "ex", replacement: "\\exists", options: "mw"},
+    {trigger: "qd", replacement: "\\quad", options: "mw"},
+    {trigger: "qq", replacement: "\\qquad", options: "mw"},
+    {trigger: "qed", replacement: "\\tag*{$\\square$}", options: "Mw"},
+
+    // Math text styling
+    {trigger: "\"", replacement: "\\text{$0}$1", options: "mA"},
+    {trigger: "mc", replacement: "\\mathcal{$0}$1", options: "mw"},
+    {trigger: "bb", replacement: "\\mathbb{$0}$1", options: "mw"},
+    {trigger: "bf", replacement: "\\mathbf{$0}$1", options: "mw"},
+    {trigger: "rm", replacement: "\\mathrm{$0}$1", options: "mw"},
+    {trigger: "it", replacement: "\\mathit{$0}$1", options: "mw"},
+    {trigger: "tt", replacement: "\\mathtt{$0}$1", options: "mw"},
+    {trigger: /(?<![\\a-zA-Z])mc([a-zA-Z]+)/, replacement: "\\mathcal{[[0]]}", options: "rm"},
+    {trigger: /(?<![\\a-zA-Z])bb([a-zA-Z]+)/, replacement: "\\mathbb{[[0]]}", options: "rm"},
+    {trigger: "set", replacement: "\\{$0\\}$1", options: "mw"},
+    {trigger: /(?<![\\a-zA-Z])set([a-zA-Z0-9,_]+)/, replacement: "\\{[[0]]\\}", options: "rm"},
+
+    // Relations & arrows
+    {trigger: "==", replacement: "\\equiv", options: "m"},
+    {trigger: "~~", replacement: "\\approx", options: "mA"},
+    {trigger: "!=", replacement: "\\neq", options: "m"},
+    {trigger: ">=", replacement: "\\geq", options: "m"},
+    {trigger: "<=", replacement: "\\leq", options: "m"},
+    {trigger: ">>", replacement: "\\gg", options: "m"},
+    {trigger: "<<", replacement: "\\ll", options: "m"},
+    {trigger: "...", replacement: "\\dots", options: "mA"},
+    {trigger: "<->", replacement: "\\leftrightarrow", options: "m"},
+    {trigger: "->", replacement: "\\to", options: "m"},
+    {trigger: "<-", replacement: "\\gets", options: "m"},
+    {trigger: "!>", replacement: "\\mapsto", options: "m"},
+    {trigger: "<=>", replacement: "\\iff", options: "m"},
+    {trigger: "=>", replacement: "\\implies", options: "m"},
+    {trigger: "=<", replacement: "\\impliedby", options: "m"},
+    {trigger: "xl", replacement: "\\xleftarrow{$0}$1", options: "mw"},
+    {trigger: "xr", replacement: "\\xrightarrow{$0}$1", options: "mw"},
+
+    // Greek letters (; = standard, : = variant)
+    {trigger: ";a", replacement: "\\alpha", options: "mA"},
+    {trigger: ";b", replacement: "\\beta", options: "mA"},
+    {trigger: ";g", replacement: "\\gamma", options: "mA"},
+    {trigger: ";G", replacement: "\\Gamma", options: "mA"},
+    {trigger: ";d", replacement: "\\delta", options: "mA"},
+    {trigger: ";D", replacement: "\\Delta", options: "mA"},
+    {trigger: ";e", replacement: "\\varepsilon", options: "mA"},
+    {trigger: ":e", replacement: "\\epsilon", options: "mA"},
+    {trigger: ";z", replacement: "\\zeta", options: "mA"},
+    {trigger: ";h", replacement: "\\eta", options: "mA"},
+    {trigger: ";q", replacement: "\\theta", options: "mA"},
+    {trigger: ";Q", replacement: "\\Theta", options: "mA"},
+    {trigger: ":q", replacement: "\\vartheta", options: "mA"},
+    {trigger: ":h", replacement: "\\vartheta", options: "mA"},
+    {trigger: ";i", replacement: "\\iota", options: "mA"},
+    {trigger: ";k", replacement: "\\kappa", options: "mA"},
+    {trigger: ";l", replacement: "\\lambda", options: "mA"},
+    {trigger: ";L", replacement: "\\Lambda", options: "mA"},
+    {trigger: ";m", replacement: "\\mu", options: "mA"},
+    {trigger: ";n", replacement: "\\nu", options: "mA"},
+    {trigger: ";x", replacement: "\\xi", options: "mA"},
+    {trigger: ";X", replacement: "\\Xi", options: "mA"},
+    {trigger: ";p", replacement: "\\pi", options: "mA"},
+    {trigger: ";P", replacement: "\\Pi", options: "mA"},
+    {trigger: ";r", replacement: "\\rho", options: "mA"},
+    {trigger: ":r", replacement: "\\varrho", options: "mA"},
+    {trigger: ";s", replacement: "\\sigma", options: "mA"},
+    {trigger: ";S", replacement: "\\Sigma", options: "mA"},
+    {trigger: ":s", replacement: "\\varsigma", options: "mA"},
+    {trigger: ";t", replacement: "\\tau", options: "mA"},
+    {trigger: ";u", replacement: "\\upsilon", options: "mA"},
+    {trigger: ";U", replacement: "\\Upsilon", options: "mA"},
+    {trigger: ";f", replacement: "\\varphi", options: "mA"},
+    {trigger: ";F", replacement: "\\Phi", options: "mA"},
+    {trigger: ":f", replacement: "\\phi", options: "mA"},
+    {trigger: ";c", replacement: "\\chi", options: "mA"},
+    {trigger: ";y", replacement: "\\psi", options: "mA"},
+    {trigger: ";Y", replacement: "\\Psi", options: "mA"},
+    {trigger: ";o", replacement: "\\omega", options: "mA"},
+    {trigger: ";O", replacement: "\\Omega", options: "mA"},
+
+    // Operations & scripts
+    {trigger: "**", replacement: "\\cdot", options: "mA"},
+    {trigger: "sr", replacement: "^{2}", options: "m"},
+    {trigger: "cb", replacement: "^{3}", options: "m"},
+    {trigger: "^^", replacement: "^{$0}$1", options: "mA"},
+    {trigger: "__", replacement: "_{$0}$1", options: "mA"},
+    {trigger: "ss", replacement: "_{$0}^{$1}$2", options: "mw"},
+
+    // Accents & postfixes
+    {trigger: "(?<![\\\\a-zA-Z])(hat|bar|ddot|dot|tilde|vec)", replacement: "\\[[0]]{$0}$1", options: "rmw"},
+    {trigger: "(\\\\(?:${GREEK}|ell|nabla|partial)|(?<![\\\\a-zA-Z])[a-zA-Z])(ddot|dot|hat|bar|tilde|vec)", replacement: "\\[[1]]{[[0]]}", options: "rm"},
+    {trigger: "und", replacement: "\\underline{$0}$1", options: "mw"},
+    {trigger: "(\\\\(?:${GREEK}|ell|nabla|partial)|(?<![\\\\a-zA-Z])[a-zA-Z])und", replacement: "\\underline{[[0]]}", options: "rm"},
+    {trigger: "(\\\\(?:${GREEK}|ell|nabla|partial)|(?<![\\\\a-zA-Z])[a-zA-Z])\\*", replacement: "[[0]]^*", options: "rm"},
+    {trigger: "inv", replacement: "^{-1}", options: "mw"},
+    {trigger: "(\\\\(?:${GREEK}|ell|nabla|partial)|(?<![\\\\a-zA-Z])[a-zA-Z])inv", replacement: "[[0]]^{-1}", options: "rm"},
+    {trigger: "T", replacement: "^{\\top}", options: "mw", priority: -1},
+    {trigger: "(\\\\(?:${GREEK}|ell|nabla|partial)|(?<![\\\\a-zA-Z])[a-zA-Z])T", replacement: "[[0]]^{\\top}", options: "rm"},
+    {trigger: "os", replacement: "\\overset{$0}{$1}$2", options: "mw", priority: -1},
+    {trigger: "(\\\\(?:${GREEK}|${SYMBOL})|[=<>~+\\-*]|(?<![\\\\a-zA-Z])[a-zA-Z])os", replacement: "\\overset{$0}{[[0]]}$1", options: "rm"},
+
+    // Brackets
+    {trigger: "(", replacement: "(${VISUAL})", options: "mA"},
+    {trigger: "[", replacement: "[${VISUAL}]", options: "mA"},
+    {trigger: "{", replacement: "{${VISUAL}}", options: "mA"},
+    {trigger: "\\{", replacement: "\\{$0\\}$1", options: "mA", priority: 1},
+    {trigger: "(", replacement: "($0)$1", options: "mA"},
+    {trigger: "[", replacement: "[$0]$1", options: "mA"},
+    {trigger: "{", replacement: "{$0}$1", options: "mA"},
+];
