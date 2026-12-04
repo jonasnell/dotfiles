@@ -1,80 +1,70 @@
-const { Plugin, Notice, FileView, Scope } = require("obsidian");
+const { Plugin, Notice, FileView } = require("obsidian");
 
 module.exports = class VimShortcuts extends Plugin {
   onload() {
-    this.vimReady = false;
     this.lastPdfLeaf = null;
-    this.leaderScope = null;
-    this.leaderTimer = null;
-    this.explorerSpaceHandler = null;
-    this.explorerScope = null;
+    this.leaderTrie = { children: new Map(), action: null };
+    this.leaderState = null;
+    this.vimrcMtime = null;
 
-    this.addCommand({
-      id: "pdf-next-page",
-      name: "PDF: Next page",
-      repeatable: true,
-      checkCallback: (checking) => this.stepPdf(checking, 1),
-    });
-    this.addCommand({
-      id: "pdf-prev-page",
-      name: "PDF: Previous page",
-      repeatable: true,
-      checkCallback: (checking) => this.stepPdf(checking, -1),
-    });
+    this.addCommand({ id: "pdf-next-page", name: "PDF: Next page", repeatable: true, checkCallback: (c) => this.stepPdf(c, 1) });
+    this.addCommand({ id: "pdf-prev-page", name: "PDF: Previous page", repeatable: true, checkCallback: (c) => this.stepPdf(c, -1) });
+    this.addCommand({ id: "toggle-explorer", name: "Toggle file explorer", callback: () => this.toggleExplorer() });
+    this.addCommand({ id: "yank-all", name: "Copy entire note to clipboard", callback: () => this.yankAll() });
+    this.addCommand({ id: "dict-add", name: "Spellcheck: Add word to dictionary", callback: () => this.modifyDict("add") });
+    this.addCommand({ id: "dict-remove", name: "Spellcheck: Remove word from dictionary", callback: () => this.modifyDict("remove") });
 
-    // Wire Ctrl+N / Ctrl+P directly to any menu/modal/popup scope's own ArrowDown/ArrowUp handlers
+    // Wire Ctrl+N / Ctrl+P to any menu/modal/popup scope's ArrowDown / ArrowUp handlers
     this.origPushScope = this.app.keymap.pushScope.bind(this.app.keymap);
     this.app.keymap.pushScope = (scope) => {
       if (scope && scope !== this.app.scope && !scope._kfBound) {
         scope._kfBound = true;
-        const bindNav = (ctrlKey, arrowKey) => {
+        for (const [ctrlKey, arrowKey] of [["n", "ArrowDown"], ["p", "ArrowUp"]]) {
           scope.register(["Ctrl"], ctrlKey, (evt, ctx) => {
             const handler = scope.keys?.find((k) => !k.modifiers && k.key === arrowKey);
-            if (!handler) return;
-            return handler.func(evt, ctx) ?? false;
+            return handler ? handler.func(evt, ctx) ?? false : undefined;
           });
-        };
-        bindNav("n", "ArrowDown");
-        bindNav("p", "ArrowUp");
+        }
       }
       return this.origPushScope(scope);
     };
 
-    this.app.workspace.onLayoutReady(() => {
-      this.registerVim();
-      this.patchExplorerScope();
-    });
+    this.app.workspace.onLayoutReady(() => this.loadVimrcLeaders());
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
-        this.registerVim();
-        this.patchExplorerScope();
+        this.cancelLeader();
         if (leaf?.view?.getViewType?.() === "pdf") this.lastPdfLeaf = leaf;
       })
     );
+    this.registerDomEvent(window, "focus", () => this.loadVimrcLeaders());
+    this.registerDomEvent(window, "blur", () => this.cancelLeader());
+    this.registerDomEvent(window, "mousedown", () => this.cancelLeader(), { capture: true });
 
-    // ArrowRight / ArrowLeft and Space+e when a PDF pane is focused
+    // Global leader handler for non-editor views (PDF, File Explorer, Empty, Reading Mode, etc.)
+    // plus ArrowRight / ArrowLeft page turning when a PDF pane is focused
     this.registerDomEvent(
       window,
       "keydown",
       (evt) => {
+        if (evt.isComposing) return;
+        if (this.leaderState) return this.handleLeaderKey(evt);
         if (evt.ctrlKey || evt.metaKey || evt.altKey || evt.shiftKey) return;
+
         const isSpace = evt.key === " " || evt.code === "Space";
         const isArrow = evt.key === "ArrowRight" || evt.key === "ArrowLeft";
-        if (!isSpace && !isArrow) return;
-        if (document.querySelector(".modal-container, .menu, .prompt")) return;
-        const el = document.activeElement;
-        if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+        if ((!isSpace && !isArrow) || this.isTypingOrModal()) return;
+
+        if (isSpace) {
+          evt.preventDefault();
+          evt.stopImmediatePropagation();
+          return this.startLeader();
+        }
 
         const viewer = this.getPdfViewer(true);
         if (!viewer) return;
         evt.preventDefault();
         evt.stopImmediatePropagation();
-
-        if (isSpace) {
-          this.startExplorerLeader();
-        } else {
-          this.turnPage(viewer, evt.key === "ArrowRight" ? 1 : -1);
-        }
+        this.turnPage(viewer, evt.key === "ArrowRight" ? 1 : -1);
       },
       { capture: true }
     );
@@ -82,145 +72,158 @@ module.exports = class VimShortcuts extends Plugin {
 
   onunload() {
     if (this.origPushScope) this.app.keymap.pushScope = this.origPushScope;
-    if (this.leaderTimer) clearTimeout(this.leaderTimer);
-    if (this.leaderScope) this.app.keymap.popScope(this.leaderScope);
-    if (this.explorerScope && this.explorerSpaceHandler) {
-      this.explorerScope.unregister(this.explorerSpaceHandler);
-    }
+    this.cancelLeader();
   }
 
-  registerVim() {
-    if (this.vimReady) return;
-    const Vim = window.CodeMirrorAdapter?.Vim;
-    if (!Vim) return;
-
-    Vim.defineEx("dictadd", "", () => this.modifyDict("add"));
-    Vim.defineEx("dictremove", "", () => this.modifyDict("remove"));
-    Vim.defineEx("yankall", "", () => {
-      const editor = this.app.workspace.activeEditor?.editor;
-      if (!editor) return;
-      navigator.clipboard.writeText(editor.getValue());
-      new Notice("Copied entire note to clipboard");
-    });
-
-    Vim.defineAction("dictaddVisual", (cm) => {
-      this.modifyDict("add", cm.getSelection()?.trim());
-      Vim.exitVisualMode(cm);
-    });
-    Vim.defineAction("dictremoveVisual", (cm) => {
-      this.modifyDict("remove", cm.getSelection()?.trim());
-      Vim.exitVisualMode(cm);
-    });
-
-    Vim.map("zg", ":dictadd<CR>", "normal");
-    Vim.map("zw", ":dictremove<CR>", "normal");
-    Vim.map("zug", ":dictremove<CR>", "normal");
-    Vim.mapCommand("zg", "action", "dictaddVisual", {}, { context: "visual" });
-    Vim.mapCommand("zw", "action", "dictremoveVisual", {}, { context: "visual" });
-    Vim.mapCommand("zug", "action", "dictremoveVisual", {}, { context: "visual" });
-    Vim.map("<Space>a", ":yankall<CR>", "normal");
-    Vim.defineEx("toggleexplorer", "", () => this.toggleExplorer());
-    Vim.map("<Space>e", ":toggleexplorer<CR>", "normal");
-    Vim.defineEx("findfiles", "", () => this.app.commands.executeCommandById("switcher:open"));
-    Vim.defineEx("findgrep", "", () => this.app.commands.executeCommandById("global-search:open"));
-    Vim.map("<Space>ff", ":findfiles<CR>", "normal");
-    Vim.map("<Space>fg", ":findgrep<CR>", "normal");
-    this.vimReady = true;
+  isTypingOrModal() {
+    if (document.querySelector(".modal-container, .menu, .prompt")) return true;
+    const el = document.activeElement;
+    if (!el) return false;
+    if (el.isContentEditable || el.closest?.(".cm-editor")) return true;
+    if (["INPUT", "TEXTAREA", "SELECT", "BUTTON", "VIDEO", "AUDIO"].includes(el.tagName)) return true;
+    return ["textbox", "combobox", "searchbox"].includes(el.getAttribute?.("role"));
   }
 
-  patchExplorerScope() {
-    const explorerLeaf = this.app.workspace.getLeavesOfType("file-explorer")[0];
-    const scope = explorerLeaf?.view?.scope;
-    if (!scope || scope === this.explorerScope) return;
-
-    this.explorerScope = scope;
-    const handler = scope.register([], " ", (evt) => {
-      const el = document.activeElement;
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
-      evt.preventDefault();
-      this.startExplorerLeader();
-      return false;
-    });
-
-    // Move to index 0 so it runs BEFORE Obsidian's built-in Space handler
-    const idx = scope.keys.indexOf(handler);
-    if (idx > 0) {
-      scope.keys.splice(idx, 1);
-      scope.keys.unshift(handler);
-    }
-    this.explorerSpaceHandler = handler;
-  }
-
-  startExplorerLeader() {
-    if (this.leaderScope) return;
-    const scope = new Scope();
-    this.leaderScope = scope;
-
-    const cleanup = () => {
-      if (this.leaderTimer) clearTimeout(this.leaderTimer);
-      this.leaderTimer = null;
-      if (this.leaderScope === scope) {
-        this.app.keymap.popScope(scope);
-        this.leaderScope = null;
+  async loadVimrcLeaders(force = false) {
+    const adapter = this.app.vault?.adapter;
+    if (!adapter) return;
+    try {
+      if (!(await adapter.exists(".obsidian.vimrc"))) {
+        this.vimrcMtime = null;
+        this.leaderTrie = { children: new Map(), action: null };
+        return;
       }
-    };
-
-    scope.register([], "e", (evt) => {
-      evt.preventDefault();
-      cleanup();
-      this.toggleExplorer();
-      return false;
-    });
-
-    // Any other key cancels the leader wait
-    scope.register(null, null, () => {
-      cleanup();
-      return false;
-    });
-
-    this.app.keymap.pushScope(scope);
-    this.leaderTimer = setTimeout(cleanup, 600);
+      const mtime = (await adapter.stat(".obsidian.vimrc"))?.mtime ?? null;
+      if (!force && mtime !== null && mtime === this.vimrcMtime) return;
+      this.vimrcMtime = mtime;
+      this.leaderTrie = this.parseVimrcLeaders(await adapter.read(".obsidian.vimrc"));
+    } catch {}
   }
 
-  isExplorerFocused() {
-    const leftSplit = this.app.workspace.leftSplit;
-    if (!leftSplit || leftSplit.collapsed) return false;
-    const leftEl = leftSplit.containerEl;
-    if (leftEl?.contains(document.activeElement)) return true;
-    return Boolean(leftEl?.querySelector(".workspace-leaf.mod-active"));
+  parseVimrcLeaders(content) {
+    const lines = content.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('"'));
+    const exmaps = new Map();
+    for (const line of lines) {
+      const m = line.match(/^exmap\s+(\S+)\s+obcommand\s+(\S+)/i);
+      if (m) exmaps.set(m[1], m[2]);
+    }
+
+    const root = { children: new Map(), action: null };
+    for (const line of lines) {
+      const m = line.match(/^(?:n?noremap|nmap|map)\s+<(?:Space|Leader)>(\S+)\s+:([^\s<]+)\s*<CR>\s*$/i);
+      const commandId = m && exmaps.get(m[2]);
+      if (!commandId) continue;
+
+      const seq = m[1].replace(/<Space>/gi, " ");
+      if (seq.includes("<")) continue;
+
+      let node = root;
+      for (const key of seq) {
+        if (!node.children.has(key)) node.children.set(key, { children: new Map(), action: null });
+        node = node.children.get(key);
+      }
+      node.action = () => this.executeLeaderCommand(commandId);
+    }
+    return root;
+  }
+
+  startLeader() {
+    this.cancelLeader();
+    if (!this.leaderTrie.children.size) return;
+    this.leaderState = { node: this.leaderTrie, timer: null };
+    this.resetLeaderTimer();
+  }
+
+  resetLeaderTimer() {
+    if (!this.leaderState) return;
+    clearTimeout(this.leaderState.timer);
+    this.leaderState.timer = setTimeout(() => {
+      const action = this.leaderState?.node?.action;
+      this.cancelLeader();
+      action?.();
+    }, 1000);
+  }
+
+  cancelLeader() {
+    if (!this.leaderState) return;
+    clearTimeout(this.leaderState.timer);
+    this.leaderState = null;
+  }
+
+  handleLeaderKey(evt) {
+    if (["Shift", "Control", "Alt", "Meta"].includes(evt.key)) return;
+    if (evt.repeat && (evt.key === " " || evt.code === "Space") && this.leaderState.node === this.leaderTrie) {
+      evt.preventDefault();
+      evt.stopImmediatePropagation();
+      return;
+    }
+    if (evt.ctrlKey || evt.metaKey || evt.altKey) return this.cancelLeader();
+
+    evt.preventDefault();
+    evt.stopImmediatePropagation();
+    if (evt.key === "Escape") return this.cancelLeader();
+
+    const next = this.leaderState.node.children.get(evt.key);
+    if (!next) {
+      const fallback = this.leaderState.node.action;
+      this.cancelLeader();
+      return fallback?.();
+    }
+    if (!next.children.size) {
+      this.cancelLeader();
+      return next.action?.();
+    }
+    this.leaderState.node = next;
+    this.resetLeaderTimer();
+  }
+
+  executeLeaderCommand(commandId) {
+    if (commandId === "workspace:close") {
+      for (const split of [this.app.workspace.leftSplit, this.app.workspace.rightSplit]) {
+        if (this.isSplitFocused(split)) return this.collapseSplitAndRefocus(split);
+      }
+    }
+    this.app.commands.executeCommandById(commandId);
+  }
+
+  isSplitFocused(split) {
+    if (!split || split.collapsed) return false;
+    const el = split.containerEl;
+    return Boolean(el?.contains(document.activeElement) || el?.querySelector(".workspace-leaf.mod-active"));
+  }
+
+  collapseSplitAndRefocus(split) {
+    split?.collapse();
+    const leaf = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
+    if (!leaf) return;
+    this.app.workspace.setActiveLeaf(leaf, { focus: true });
+    setTimeout(() => leaf.view?.editor?.focus(), 50);
   }
 
   toggleExplorer() {
     const leftSplit = this.app.workspace.leftSplit;
-    if (leftSplit?.collapsed) {
-      if (this.app.workspace.getActiveFile()) {
-        this.app.commands.executeCommandById("file-explorer:reveal-active-file");
-      } else {
-        this.app.commands.executeCommandById("file-explorer:open");
-      }
-      const explorerLeaf = this.app.workspace.getLeavesOfType("file-explorer")[0];
-      if (explorerLeaf) {
-        this.app.workspace.setActiveLeaf(explorerLeaf, { focus: true });
-      }
-    } else {
-      leftSplit?.collapse();
-      const leaf = this.app.workspace.getMostRecentLeaf(this.app.workspace.rootSplit);
-      if (leaf) {
-        this.app.workspace.setActiveLeaf(leaf, { focus: true });
-        setTimeout(() => {
-          leaf.view?.editor?.focus();
-        }, 50);
-      }
-    }
+    if (!leftSplit?.collapsed) return this.collapseSplitAndRefocus(leftSplit);
+    this.app.commands.executeCommandById(
+      this.app.workspace.getActiveFile() ? "file-explorer:reveal-active-file" : "file-explorer:open"
+    );
+    const explorerLeaf = this.app.workspace.getLeavesOfType("file-explorer")[0];
+    if (explorerLeaf) this.app.workspace.setActiveLeaf(explorerLeaf, { focus: true });
   }
 
-  modifyDict(action, selectedWord) {
+  yankAll() {
+    const editor = this.app.workspace.activeEditor?.editor;
+    if (!editor) return;
+    navigator.clipboard.writeText(editor.getValue());
+    new Notice("Copied entire note to clipboard");
+  }
+
+  modifyDict(action) {
     const editor = this.app.workspace.activeEditor?.editor;
     let session;
     try { session = window.require?.("electron")?.remote?.getCurrentWebContents?.()?.session; } catch {}
     if (!editor || !session) return;
 
-    let word = selectedWord || editor.getSelection()?.trim();
+    let word = editor.getSelection()?.trim();
     if (!word) {
       const { line, ch } = editor.getCursor();
       for (const m of (editor.getLine(line) || "").matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)) {

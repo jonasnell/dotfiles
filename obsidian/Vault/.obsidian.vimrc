@@ -37,6 +37,16 @@ nmap za :toggleFold<CR>
 nmap zM :foldAll<CR>
 nmap zR :unfoldAll<CR>
 
+" copy entire note
+exmap yankAll obcommand vim-shortcuts:yank-all
+nmap <Space>a :yankAll<CR>
+
+" spellcheck dictionary
+exmap dictAdd obcommand vim-shortcuts:dict-add
+exmap dictRemove obcommand vim-shortcuts:dict-remove
+nmap zg :dictAdd<CR>
+nmap zw :dictRemove<CR>
+
 
 " === NAVIGATION ===
 
@@ -67,8 +77,10 @@ nmap <Space>sv :splitV<CR>
 nmap <Space>sh :splitH<CR>
 nmap <Space>q :closeTab<CR>
 
-" toggle right sidabar
+" toggle sidebars
+exmap toggleExplorer obcommand vim-shortcuts:toggle-explorer
 exmap toggleRightSidebar obcommand app:toggle-right-sidebar
+nmap <Space>e :toggleExplorer<CR>
 nmap <Space>r :toggleRightSidebar<CR>
 
 " fuzzy find & search

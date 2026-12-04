@@ -1,9 +1,9 @@
 {
   "id": "vim-shortcuts",
   "name": "Vim Shortcuts",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minAppVersion": "1.4.0",
-  "description": "Lightweight Vim & workflow shortcuts: zg (add word to dictionary), zw/zug (remove word), <Space>a (copy entire note), Ctrl+N/Ctrl+P (navigate menus & popups), PDF page navigation, and Notebook Navigator auto-close on keyboard open/focus (Enter/l).",
+  "description": "Runs .obsidian.vimrc leader keybinds in PDFs & non-editor views (with sidebar-safe close), adds Ctrl+N/Ctrl+P menu navigation, PDF page turning, and exposes commands for explorer toggle, copy entire note, and spellcheck dictionary.",
   "author": "Local",
   "isDesktopOnly": false
 }
