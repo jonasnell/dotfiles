@@ -59,6 +59,22 @@ local mode_hl_map = {
   MiniStatuslineModeOther = 'StatusPillModeOther',
 }
 
+local just_saved = false
+local save_timer = vim.uv.new_timer()
+
+vim.api.nvim_create_autocmd('BufWritePost', {
+  group = vim.api.nvim_create_augroup('statusline-save-indicator', { clear = true }),
+  callback = function()
+    just_saved = true
+    vim.cmd.redrawstatus()
+    save_timer:stop()
+    save_timer:start(2000, 0, vim.schedule_wrap(function()
+      just_saved = false
+      vim.cmd.redrawstatus()
+    end))
+  end,
+})
+
 local function set_statusline_hl()
   local hl = vim.api.nvim_set_hl
 
@@ -81,6 +97,8 @@ local function set_statusline_hl()
   hl(0, 'StatusPillDim', { fg = palette.fg_light, bg = palette.pill_bg })
   hl(0, 'StatusPillDimBold', { fg = palette.fg_light, bg = palette.pill_bg, bold = true })
   hl(0, 'StatusPillCyan', { fg = palette.cyan, bg = palette.pill_bg })
+  hl(0, 'StatusPillGreen', { fg = palette.green, bg = palette.pill_bg, bold = true })
+  hl(0, 'StatusPillYellow', { fg = palette.yellow, bg = palette.pill_bg, bold = true })
   hl(0, 'StatusPillDimCap', { fg = palette.pill_bg, bg = palette.bg })
 end
 
@@ -98,6 +116,7 @@ statusline.setup {
       local diff = statusline.section_diff { trunc_width = 75 }
       local diagnostics = statusline.section_diagnostics { trunc_width = 75 }
       local filename = statusline.section_filename { trunc_width = 140 }
+      local searchcount = statusline.section_searchcount { trunc_width = 75 }
       local fileinfo = statusline.section_fileinfo { trunc_width = 120 }
 
       local pill_hl = mode_hl_map[mode_hl] or 'StatusPillModeOther'
@@ -107,6 +126,14 @@ statusline.setup {
       if devinfo ~= '' then table.insert(left, pill('StatusPillDim', 'StatusPillDimCap', devinfo)) end
 
       local right = {}
+      if just_saved then
+        local icon = vim.g.have_nerd_font and '󰄬 ' or ''
+        table.insert(right, pill('StatusPillGreen', 'StatusPillDimCap', icon .. 'Saved'))
+      end
+      if searchcount ~= '' then
+        local icon = vim.g.have_nerd_font and ' ' or ''
+        table.insert(right, pill('StatusPillYellow', 'StatusPillDimCap', icon .. searchcount))
+      end
       if fileinfo ~= '' then table.insert(right, pill('StatusPillCyan', 'StatusPillDimCap', fileinfo)) end
       table.insert(right, pill('StatusPillDimBold', 'StatusPillDimCap', '%l:%v'))
 
