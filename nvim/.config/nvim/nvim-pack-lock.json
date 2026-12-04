@@ -99,6 +99,10 @@
       "rev": "1e1bab730218eaf97fce743be3f56e51075928ac",
       "src": "https://github.com/nvim-telescope/telescope.nvim"
     },
+    "tiny-cmdline.nvim": {
+      "rev": "b6bb66ee46421b7965cbc961c9fae89310a87bd1",
+      "src": "https://github.com/rachartier/tiny-cmdline.nvim"
+    },
     "vim-be-better": {
       "rev": "60e0214598d9d0bac8253e8b53a72eace4af92d3",
       "src": "https://github.com/szymonwilczek/vim-be-better"

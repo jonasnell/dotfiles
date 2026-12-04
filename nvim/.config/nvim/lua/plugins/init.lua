@@ -33,6 +33,7 @@ vim.api.nvim_create_autocmd('PackChanged', {
 require('plugins.colorscheme')
 require('plugins.mini')
 require('plugins.snacks')
+require('plugins.tiny-cmdline')
 require('plugins.indent_line')
 require('plugins.gitsigns')
 require('plugins.which-key')
