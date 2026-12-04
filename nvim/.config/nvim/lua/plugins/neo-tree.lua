@@ -32,6 +32,14 @@ require('neo-tree').setup {
       hide_gitignored = true,
       never_show = { '.git', '.DS_Store' },
     },
+    window = {
+      mappings = {
+        ['H'] = function(state)
+          state.filtered_items.hide_dotfiles = not state.filtered_items.hide_dotfiles
+          require('neo-tree.sources.filesystem.commands').refresh(state)
+        end,
+      },
+    },
   },
 }
 
