@@ -48,7 +48,13 @@ module.exports = class VimShortcuts extends Plugin {
       (evt) => {
         if (evt.isComposing) return;
         if (this.leaderState) return this.handleLeaderKey(evt);
-        if (evt.ctrlKey || evt.metaKey || evt.altKey || evt.shiftKey) return;
+        if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
+
+        if (/^(Arrow|Home$|End$|Page|[jkgG]$)/.test(evt.key) && !this.isTypingOrModal() && this.isSplitFocused(this.app.workspace.leftSplit)) {
+          queueMicrotask(() => requestAnimationFrame(() => this.keepExplorerItemInView()));
+        }
+
+        if (evt.shiftKey) return;
 
         const isSpace = evt.key === " " || evt.code === "Space";
         const isArrow = evt.key === "ArrowRight" || evt.key === "ArrowLeft";
@@ -208,6 +214,15 @@ module.exports = class VimShortcuts extends Plugin {
     );
     const explorerLeaf = this.app.workspace.getLeavesOfType("file-explorer")[0];
     if (explorerLeaf) this.app.workspace.setActiveLeaf(explorerLeaf, { focus: true });
+  }
+
+  keepExplorerItemInView() {
+    const c = this.app.workspace.getLeavesOfType("file-explorer")[0]?.view?.containerEl?.querySelector(".nav-files-container");
+    const el = c?.querySelector(".tree-item-self.has-focus");
+    if (!c || !el) return;
+    const pad = 16, cr = c.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.bottom > cr.bottom - pad) c.scrollTop += r.bottom - (cr.bottom - pad);
+    else if (r.top < cr.top + pad) c.scrollTop -= cr.top + pad - r.top;
   }
 
   yankAll() {

@@ -28,11 +28,6 @@
   font-weight: 600;
 }
 
-/* Add spacing to files-container to avoid clipping */
-.nav-files-container > div {
-  padding-top: 16px;
-}
-
 .nav-files-container > div::after {
   content: "";
   display: block;
