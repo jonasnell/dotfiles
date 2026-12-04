@@ -11,7 +11,7 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 - **vicinae** – Launcher settings
 - **vim** – Vim config
 - **wezterm** – WezTerm terminal config
-- **keyd** – System-wide key remapping (requires manual copy to `/etc/keyd/`)
+- **keyd** – System-wide key remapping and libinput quirk (requires manual copy to `/etc/`)
 
 ## Installation
 
@@ -29,10 +29,11 @@ The script automatically backs up any conflicting files or config directories to
 
 ### keyd
 
-Because `keyd` lives outside `$HOME`, copy it manually when needed:
+Because `keyd` and its `libinput` quirk live outside `$HOME`, copy them manually when needed:
 
 ```bash
 sudo install -Dm644 ~/dotfiles/keyd/etc/keyd/default.conf /etc/keyd/default.conf
+sudo install -Dm644 ~/dotfiles/keyd/etc/libinput/local-overrides.quirks /etc/libinput/local-overrides.quirks
 sudo keyd reload
 ```
 

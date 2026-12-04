@@ -1,0 +1,4 @@
+[Keyd Virtual Keyboard Internal Override]
+MatchUdevType=keyboard
+MatchName=keyd*keyboard
+AttrKeyboardIntegration=internal
