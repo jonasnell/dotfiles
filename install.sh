@@ -6,7 +6,7 @@ BACKUP_DIR="$HOME/.dotfiles_backup/$(date +%Y%m%d_%H%M%S)"
 cd "$DOTFILES_DIR"
 
 # Pre-create parent directories so Stow doesn't symlink whole folders
-mkdir -p "$HOME/.config" "$HOME/.local/share" "$HOME/.local/share/vicinae" "$HOME/Vault/.obsidian/plugins"
+mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share" "$HOME/.local/share/vicinae" "$HOME/Vault/.obsidian/plugins"
 
 ALL_PACKAGES=(
     bash
@@ -14,6 +14,7 @@ ALL_PACKAGES=(
     konsole
     nvim
     obsidian
+    plasma
     tmux
     vicinae
     vim
@@ -49,6 +50,7 @@ for pkg in "${STOW_PACKAGES[@]}"; do
     done < <(find "$pkg" -mindepth 1 -maxdepth 4 \
         ! -path "$pkg/.config" \
         ! -path "$pkg/.local" \
+        ! -path "$pkg/.local/bin" \
         ! -path "$pkg/.local/share" \
         ! -path "$pkg/.local/share/vicinae" \
         ! -path "$pkg/Vault" \

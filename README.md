@@ -7,6 +7,7 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 - **bash** – Shell config, aliases, functions, and readline settings
 - **konsole** – Terminal profile and color schemes
 - **nvim** – Neovim setup
+- **plasma** – Plasma layout switcher script (`plasma-layout`)
 - **tmux** – Terminal multiplexer config
 - **vicinae** – Launcher settings
 - **vim** – Vim config

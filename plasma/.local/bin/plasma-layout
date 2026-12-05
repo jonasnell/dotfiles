@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+STORE="$HOME/.local/share/plasma-layouts"
+APPLETS="plasma-org.kde.plasma.desktop-appletsrc"
+SHELLRC="plasmashellrc"
+ACTION="${1:-}"
+NAME="${2:-}"
+
+validate_name() {
+  case "${1:-}" in
+    ""|"."|".."|*/*)
+      echo "Invalid layout name: '${1:-}'" >&2
+      exit 1
+      ;;
+  esac
+}
+
+case "$ACTION" in
+  save)
+    validate_name "$NAME"
+    DEST="$STORE/$NAME"
+    mkdir -p "$DEST"
+    cp -a "$HOME/.config/$APPLETS" "$DEST/"
+    if [ -e "$HOME/.config/$SHELLRC" ]; then
+      cp -a "$HOME/.config/$SHELLRC" "$DEST/"
+    fi
+    echo "Saved layout '$NAME'"
+    ;;
+  load)
+    validate_name "$NAME"
+    SRC="$STORE/$NAME"
+    if [ ! -d "$SRC" ]; then
+      echo "Layout '$NAME' not found in $STORE" >&2
+      exit 1
+    fi
+    systemctl --user stop plasma-plasmashell.service
+    cp -a "$SRC/$APPLETS" "$HOME/.config/"
+    if [ -e "$SRC/$SHELLRC" ]; then
+      cp -a "$SRC/$SHELLRC" "$HOME/.config/"
+    fi
+    systemctl --user start plasma-plasmashell.service
+    echo "Loaded layout '$NAME'"
+    ;;
+  remove)
+    validate_name "$NAME"
+    TARGET="$STORE/$NAME"
+    if [ ! -d "$TARGET" ]; then
+      echo "Layout '$NAME' not found in $STORE" >&2
+      exit 1
+    fi
+    rm -rf -- "$TARGET"
+    echo "Removed layout '$NAME'"
+    ;;
+  list)
+    ls -1 "$STORE" 2>/dev/null || true
+    ;;
+  *)
+    echo "Usage: $0 {save|load|remove|list} [name]"
+    exit 1
+    ;;
+esac
