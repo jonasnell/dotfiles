@@ -5,14 +5,15 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 ## Included Configs
 
 - **bash** – Shell config, aliases, functions, and readline settings
-- **konsole** – Terminal profile and color schemes
+- **keyd** – System-wide key remapping and libinput quirk (installed via `./install.sh keyd`)
+- **kitty** - Kitty terminal config
 - **nvim** – Neovim setup
+- **obsidian** - Obsidian settings, plugins and snippets
 - **plasma** – Plasma layout switcher script (`plasma-layout`)
 - **tmux** – Terminal multiplexer config
-- **vicinae** – Launcher settings
+- **vicinae** – Launcher settings, scripts and themes
 - **vim** – Vim config
 - **wezterm** – WezTerm terminal config
-- **keyd** – System-wide key remapping and libinput quirk (installed via `./install.sh keyd`)
 
 ## Installation
 

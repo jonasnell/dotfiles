@@ -8,7 +8,6 @@ cd "$DOTFILES_DIR"
 ALL_PACKAGES=(
     bash
     kitty
-    konsole
     nvim
     obsidian
     plasma
