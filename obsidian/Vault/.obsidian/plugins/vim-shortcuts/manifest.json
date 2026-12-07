@@ -3,7 +3,7 @@
   "name": "Vim Shortcuts",
   "version": "1.2.0",
   "minAppVersion": "1.4.0",
-  "description": "Runs .obsidian.vimrc leader keybinds in PDFs & non-editor views (with sidebar-safe close), adds Ctrl+N/Ctrl+P menu navigation, PDF page turning, and exposes commands for explorer toggle, copy entire note, and spellcheck dictionary.",
+  "description": "Runs .obsidian.vimrc leader keybinds in PDFs & non-editor views (with sidebar-safe close), adds Ctrl+N/Ctrl+P menu navigation, PDF page turning, lightweight LaTeX Vim text objects, and exposes commands for explorer toggle, copy entire note, and spellcheck dictionary.",
   "author": "Local",
   "isDesktopOnly": false
 }

@@ -7,6 +7,7 @@ module.exports = class VimShortcuts extends Plugin {
     this.leaderState = null;
     this.leaderStartEvt = null;
     this.vimrcMtime = null;
+    this.latexBound = false;
     this.explorerScope = null;
     this.explorerSpaceHandler = null;
 
@@ -35,11 +36,13 @@ module.exports = class VimShortcuts extends Plugin {
     this.app.workspace.onLayoutReady(() => {
       this.loadVimrcLeaders();
       this.patchExplorerScope();
+      this.registerLatexTextObjects();
     });
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
         this.cancelLeader();
         this.patchExplorerScope();
+        this.registerLatexTextObjects();
         if (leaf?.view?.getViewType?.() === "pdf") this.lastPdfLeaf = leaf;
       })
     );
@@ -86,6 +89,9 @@ module.exports = class VimShortcuts extends Plugin {
   onunload() {
     if (this.origPushScope) this.app.keymap.pushScope = this.origPushScope;
     this.cancelLeader();
+    if (this.latexBound && window.CodeMirrorAdapter?.Vim) {
+      for (const k of ["i$", "a$", "im", "am", "ie", "ae", "id", "ad"]) try { window.CodeMirrorAdapter.Vim.unmap(k); } catch {}
+    }
     if (this.explorerScope && this.explorerSpaceHandler) {
       this.explorerScope.unregister(this.explorerSpaceHandler);
     }
@@ -118,6 +124,58 @@ module.exports = class VimShortcuts extends Plugin {
     if (el.isContentEditable || el.closest?.(".cm-editor")) return true;
     if (["INPUT", "TEXTAREA", "SELECT", "BUTTON", "VIDEO", "AUDIO"].includes(el.tagName)) return true;
     return ["textbox", "combobox", "searchbox"].includes(el.getAttribute?.("role"));
+  }
+
+  registerLatexTextObjects() {
+    const Vim = window.CodeMirrorAdapter?.Vim;
+    if (!Vim || this.latexBound) return;
+    this.latexBound = true;
+    Vim.defineMotion("latexObj", (cm, head, { obj, inner }, vim) => {
+      const r = this.findLatexObj(obj, cm.getValue(), cm.indexFromPos(head), inner);
+      if (!r || (vim?.visualMode && r[1] <= r[0])) return;
+      return [cm.posFromIndex(r[0]), cm.posFromIndex(vim?.visualMode ? r[1] - 1 : r[1])];
+    });
+    for (const [k, obj] of [["$", "math"], ["m", "math"], ["e", "env"], ["d", "delim"]]) {
+      Vim.mapCommand("i" + k, "motion", "latexObj", { obj, inner: true });
+      Vim.mapCommand("a" + k, "motion", "latexObj", { obj, inner: false });
+    }
+  }
+
+  findLatexObj(obj, text, pos, inner) {
+    const trim = (s, e) => {
+      s += text.slice(s, e).match(/^[ \t]*\r?\n/)?.[0].length || 0;
+      e -= text.slice(s, e).match(/\r?\n[ \t]*$/)?.[0].length || 0;
+      return [s, Math.max(s, e)];
+    };
+    if (obj === "math") {
+      let open = -1, d = 0, next = null, lineEnd = text.indexOf("\n", pos);
+      if (lineEnd < 0) lineEnd = text.length;
+      for (let i = 0; i < text.length; ) {
+        if (text[i] === "\\") { i += 2; continue; }
+        if (d === 1 && text[i] === "\n" && text[i + 1] === "\n") { open = -1; d = 0; i++; continue; }
+        if (text[i] !== "$") { i++; continue; }
+        const dbl = text[i + 1] === "$";
+        if (open < 0) { open = i; d = dbl ? 2 : 1; i += d; }
+        else if (d === 1 || dbl) {
+          const r = inner ? (d === 2 ? trim(open + 2, i) : [open + 1, i]) : [open, i + d];
+          if (pos >= open && pos < i + d) return r;
+          if (!next && open > pos && open < lineEnd) next = r;
+          i += d; open = -1; d = 0;
+        } else i++;
+      }
+      return next;
+    }
+    const re = obj === "env" ? /\\(begin|end)\{([^{}]+)\}/g : /\\(left|right)(?:\\(?:[a-zA-Z]+|.)|[^\s\\])/g;
+    const stack = [];
+    for (const m of text.matchAll(re)) {
+      if (m[1] === "begin" || m[1] === "left") stack.push([m[2], m.index, m.index + m[0].length]);
+      else for (let k = stack.length - 1; k >= 0; k--) {
+        if (obj === "env" && stack[k][0] !== m[2]) continue;
+        const [, oStart, iStart] = stack.splice(k, 1)[0], oEnd = m.index + m[0].length;
+        if (pos >= oStart && pos < oEnd) return inner ? (obj === "env" ? trim(iStart, m.index) : [iStart, m.index]) : [oStart, oEnd];
+        break;
+      }
+    }
   }
 
   async loadVimrcLeaders(force = false) {
