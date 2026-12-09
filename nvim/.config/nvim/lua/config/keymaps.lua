@@ -23,7 +23,7 @@
 -- [[ General & Files ]]
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlights' })
 vim.keymap.set('n', '<leader>w', '<cmd>w<CR>', { desc = '[W]rite file' })
-vim.keymap.set({ 'n', 'i', 'x' }, '<C-s>', '<cmd>w<CR><Esc>', { desc = 'Save file' })
+vim.keymap.set({ 'n', 'i', 'x' }, '<C-s>', '<cmd>w<CR>', { desc = 'Save file' })
 vim.keymap.set('n', '<leader>q', '<cmd>q<CR>', { desc = '[Q]uit window' })
 vim.keymap.set('n', '<leader>Q', '<cmd>qa<CR>', { desc = '[Q]uit all' })
 
@@ -42,6 +42,8 @@ vim.keymap.set('x', '<leader>P', '"+P', { desc = 'Paste from clipboard (keep reg
 
 -- [[ Editing ]]
 vim.keymap.set('i', '<S-Tab>', '<C-d>', { desc = 'Unindent line' })
+vim.keymap.set('i', '<C-BS>', '<C-g>u<C-w>', { desc = 'Delete previous word' })
+vim.keymap.set('i', '<C-h>', '<C-g>u<C-w>', { desc = 'Delete previous word' })
 vim.keymap.set('x', '<', '<gv', { desc = 'Indent left and reselect' })
 vim.keymap.set('x', '>', '>gv', { desc = 'Indent right and reselect' })
 vim.keymap.set('x', 'J', ":m '>+1<CR>gv=gv", { desc = 'Move selection down', silent = true })
