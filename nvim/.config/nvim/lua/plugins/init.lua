@@ -39,9 +39,10 @@ require('plugins.indent_line')
 require('plugins.gitsigns')
 require('plugins.which-key')
 
--- Navigation & editing
+-- Navigation & editing (load demicolon before flash so `;`/`,` are shared)
 require('plugins.telescope')
 require('plugins.neo-tree')
+require('plugins.demicolon')
 require('plugins.flash')
 require('plugins.autopairs')
 require('plugins.guess-indent')

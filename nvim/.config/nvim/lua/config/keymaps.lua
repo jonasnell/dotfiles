@@ -115,16 +115,16 @@ vim.keymap.set('n', 'gl', function() vim.diagnostic.open_float() end, { desc = '
 vim.keymap.set('n', '<leader>cD', vim.diagnostic.setloclist, { desc = '[C]ode [D]iagnostics list' })
 
 vim.keymap.set('n', ']e', function()
-  vim.diagnostic.jump { count = 1, severity = vim.diagnostic.severity.ERROR }
+  vim.diagnostic.jump { count = vim.v.count1, severity = vim.diagnostic.severity.ERROR }
 end, { desc = 'Next [E]rror' })
 vim.keymap.set('n', '[e', function()
-  vim.diagnostic.jump { count = -1, severity = vim.diagnostic.severity.ERROR }
+  vim.diagnostic.jump { count = -vim.v.count1, severity = vim.diagnostic.severity.ERROR }
 end, { desc = 'Prev [E]rror' })
 vim.keymap.set('n', ']w', function()
-  vim.diagnostic.jump { count = 1, severity = vim.diagnostic.severity.WARN }
+  vim.diagnostic.jump { count = vim.v.count1, severity = vim.diagnostic.severity.WARN }
 end, { desc = 'Next [W]arning' })
 vim.keymap.set('n', '[w', function()
-  vim.diagnostic.jump { count = -1, severity = vim.diagnostic.severity.WARN }
+  vim.diagnostic.jump { count = -vim.v.count1, severity = vim.diagnostic.severity.WARN }
 end, { desc = 'Prev [W]arning' })
 
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })

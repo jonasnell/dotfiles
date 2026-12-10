@@ -27,3 +27,24 @@ vim.api.nvim_create_autocmd('ColorScheme', {
   group = vim.api.nvim_create_augroup('custom-flash-hl', { clear = true }),
   callback = set_flash_hl,
 })
+
+-- Let demicolon repeat flash.nvim's `f`/`F`/`t`/`T` with `;`/`,`
+local char = require('flash.plugins.char')
+local repeatability = require('demicolon.repeatability')
+
+local function repeat_flash_char(opts)
+  if not char.char then return end
+  local is_forward = char.motion == 'f' or char.motion == 't'
+  char.jumping = true
+  char.jump((opts.forward == is_forward) and ';' or ',')
+  vim.schedule(function() char.jumping = false end)
+end
+
+local orig_char_jump = char.jump
+char.jump = function(key)
+  local ret = orig_char_jump(key)
+  if char.motions[key] and char.char then
+    repeatability.set_last_move(repeat_flash_char, { forward = char.motion == 'f' or char.motion == 't' })
+  end
+  return ret
+end
