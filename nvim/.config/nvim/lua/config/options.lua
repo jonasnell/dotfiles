@@ -46,9 +46,17 @@ vim.o.timeoutlen = 300
 vim.diagnostic.config {
   update_in_insert = false,
   severity_sort = true,
-  float = { border = 'rounded', source = 'if_many' },
+  float = { border = 'rounded', source = 'if_many', focus_id = 'diagnostic' },
+  signs = vim.g.have_nerd_font and {
+    text = {
+      [vim.diagnostic.severity.ERROR] = ' ',
+      [vim.diagnostic.severity.WARN] = ' ',
+      [vim.diagnostic.severity.INFO] = ' ',
+      [vim.diagnostic.severity.HINT] = '󰌵 ',
+    },
+  } or true,
   underline = { severity = { min = vim.diagnostic.severity.WARN } },
-  virtual_text = true,   -- Show diagnostics at end of line
+  virtual_text = false,  -- Handled by tiny-inline-diagnostic.nvim
   virtual_lines = false, -- Show diagnostics underneath the line
   jump = {
     -- Auto-open float when jumping with `[d` and `]d`

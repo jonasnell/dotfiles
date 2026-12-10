@@ -20,6 +20,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     local map = function(keys, func, desc, mode) vim.keymap.set(mode or 'n', keys, func, { buf = event.buf, desc = 'LSP: ' .. desc }) end
 
     map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+    map('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction', { 'n', 'x' })
 
     local client = vim.lsp.get_client_by_id(event.data.client_id)
     if client and client:supports_method('textDocument/documentHighlight', event.buf) then

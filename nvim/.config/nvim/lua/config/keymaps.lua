@@ -110,7 +110,8 @@ vim.keymap.set('n', '<leader>td', function()
 end, { desc = '[T]oggle [D]iagnostics' })
 
 -- [[ Diagnostics & Terminal ]]
-vim.keymap.set('n', '<leader>cd', vim.diagnostic.open_float, { desc = '[C]ode [D]iagnostic float' })
+vim.keymap.set('n', '<leader>cd', function() vim.diagnostic.open_float() end, { desc = '[C]ode [D]iagnostic float' })
+vim.keymap.set('n', 'gl', function() vim.diagnostic.open_float() end, { desc = '[G]lance [L]ine diagnostic' })
 vim.keymap.set('n', '<leader>cD', vim.diagnostic.setloclist, { desc = '[C]ode [D]iagnostics list' })
 
 vim.keymap.set('n', ']e', function()
