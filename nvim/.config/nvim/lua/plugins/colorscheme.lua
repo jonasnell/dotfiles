@@ -30,6 +30,12 @@ require('monokai-pro').setup {
       accent6 = '#948ae3', -- purple
     }
   end,
+  override = function(c)
+    return {
+      NormalFloat = { bg = c.editor.background, fg = c.editor.foreground },
+      FloatBorder = { bg = c.editor.background, fg = c.editorSuggestWidget.foreground },
+    }
+  end,
 }
 
 vim.cmd.colorscheme 'monokai-pro'
