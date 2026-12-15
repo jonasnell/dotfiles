@@ -9,6 +9,7 @@ ALL_PACKAGES=(
     kitty
     nvim
     obsidian
+    starship
     tmux
     vicinae
     vim

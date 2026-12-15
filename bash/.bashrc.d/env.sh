@@ -18,10 +18,16 @@ PROMPT_COMMAND="history -a; history -n; ${PROMPT_COMMAND:-}"
 
 # Store configs in .config
 export SCIKIT_LEARN_DATA="$HOME/.cache/scikit_learn_data"
+export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 
 # Ctrl+S to cycle forward in command history
 stty -ixon
 
 # source Cargo (Rust)
 source "$HOME/.cargo/env"
+
+# Starship prompt
+if command -v starship &> /dev/null; then
+    eval "$(starship init bash)"
+fi
 

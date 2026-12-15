@@ -11,6 +11,7 @@ ALL_PACKAGES=(
     nvim
     obsidian
     plasma
+    starship
     tmux
     vicinae
     vim

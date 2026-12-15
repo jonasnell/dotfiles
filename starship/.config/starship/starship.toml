@@ -1,0 +1,166 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = """
+[](surface)\
+$os\
+$username\
+$hostname\
+[ ](bg:surface)\
+[](fg:prev_bg bg:orange)\
+$directory\
+[](fg:orange)\
+( [](surface)$git_branch$git_status[](surface))\
+( [](surface)$c$rust$golang$nodejs$php$java$kotlin$haskell$python[](surface))\
+( [](surface)$container[](surface))\
+( [](surface)$jobs[](surface))\
+( [](surface)$cmd_duration[](surface))\
+$line_break$character"""
+
+palette = 'monokai_pro_spectrum'
+
+[palettes.monokai_pro_spectrum]
+bg = '#262626'
+bg_dark = '#222222'
+dark2 = '#1c1c1c'
+surface = '#363537'
+fg_light = '#f7f1ff'
+fg_muted = '#69676c'
+red = '#fc618d'
+orange = '#fd9353'
+yellow = '#fce566'
+green = '#7bd88f'
+cyan = '#5ad4e6'
+purple = '#948ae3'
+
+[os]
+disabled = false
+style = "bg:surface fg:fg_light"
+format = '[ $symbol ]($style)'
+
+[os.symbols]
+Windows = "󰍲"
+Ubuntu = "󰕈"
+SUSE = ""
+Raspbian = "󰐿"
+Mint = "󰣭"
+Macos = ""
+Manjaro = ""
+Linux = "󰌽"
+Gentoo = "󰣨"
+Fedora = "󰣛"
+Alpine = ""
+Amazon = ""
+Android = ""
+Arch = "󰣇"
+Artix = "󰣇"
+CentOS = ""
+Debian = "󰣚"
+Redhat = "󱄛"
+RedHatEnterprise = "󱄛"
+
+[username]
+show_always = true
+style_user = "bg:surface fg:fg_light"
+style_root = "bg:surface fg:red"
+format = '[$user]($style)'
+
+[hostname]
+disabled = false # set to true to hide hostname (or comment out ssh_only to show only over SSH)
+ssh_only = false
+style = "bg:surface fg:fg_light"
+format = '[@$hostname]($style)'
+
+[directory]
+style = "fg:bg_dark bg:orange"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = "󰝚 "
+"Pictures" = " "
+"Developer" = "󰲋 "
+
+[git_branch]
+symbol = ""
+style = "bg:surface fg:green"
+format = '[ $symbol $branch ]($style)'
+
+[git_status]
+style = "bg:surface fg:green"
+format = '[($all_status$ahead_behind )]($style)'
+
+[c]
+symbol = ""
+style = "bg:surface fg:cyan"
+format = '[ $symbol( $version) ]($style)'
+
+[rust]
+symbol = ""
+style = "bg:surface fg:orange"
+format = '[ $symbol( $version) ]($style)'
+
+[golang]
+symbol = ""
+style = "bg:surface fg:cyan"
+format = '[ $symbol( $version) ]($style)'
+
+[nodejs]
+symbol = ""
+style = "bg:surface fg:green"
+format = '[ $symbol( $version) ]($style)'
+
+[php]
+symbol = ""
+style = "bg:surface fg:purple"
+format = '[ $symbol( $version) ]($style)'
+
+[java]
+symbol = ""
+style = "bg:surface fg:red"
+format = '[ $symbol( $version) ]($style)'
+
+[kotlin]
+symbol = ""
+style = "bg:surface fg:purple"
+format = '[ $symbol( $version) ]($style)'
+
+[haskell]
+symbol = ""
+style = "bg:surface fg:purple"
+format = '[ $symbol( $version) ]($style)'
+
+[python]
+symbol = ""
+style = "bg:surface fg:cyan"
+format = '[ $symbol( $version)( \($virtualenv\)) ]($style)'
+
+[container]
+symbol = "⬢"
+style = "bg:surface fg:red"
+format = '[ $symbol $name ]($style)'
+
+[jobs]
+symbol = "✦"
+number_threshold = 1
+style = "bg:surface fg:purple"
+format = '[ $symbol $number ]($style)'
+
+[cmd_duration]
+min_time = 2000
+style = "bg:surface fg:yellow"
+format = '[  $duration ]($style)'
+
+[line_break]
+disabled = false
+
+[character]
+disabled = false
+success_symbol = '[→](bold fg:green)'
+error_symbol = '[→](bold fg:red)'
+vimcmd_symbol = '[←](bold fg:green)'
+vimcmd_replace_one_symbol = '[←](bold fg:purple)'
+vimcmd_replace_symbol = '[←](bold fg:purple)'
+vimcmd_visual_symbol = '[←](bold fg:cyan)'

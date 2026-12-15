@@ -10,6 +10,7 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 - **nvim** – Neovim setup
 - **obsidian** - Obsidian settings, plugins and snippets
 - **plasma** – Plasma layout switcher script (`plasma-layout`)
+- **starship** – Starship prompt config
 - **tmux** – Terminal multiplexer config
 - **vicinae** – Launcher settings, scripts and themes
 - **vim** – Vim config
