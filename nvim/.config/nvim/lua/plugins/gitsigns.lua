@@ -1,6 +1,24 @@
 vim.pack.add { 'https://github.com/lewis6991/gitsigns.nvim' }
 
 local gitsigns = require('gitsigns')
+local blame_fmt = require('gitsigns.blame_formatter')
+
+local function format_blame_without_diag(fmt)
+  return function(name, blame_info)
+    local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
+    if vim.diagnostic.is_enabled { bufnr = 0 } and #vim.diagnostic.get(0, { lnum = lnum }) > 0 then
+      local ok, tiny_state = pcall(require, 'tiny-inline-diagnostic.state')
+      if not ok or tiny_state.user_toggle_state then return {} end
+    end
+    return {
+      {
+        blame_fmt.expand_string(fmt, name, blame_info, { self_author_text = 'You' }),
+        'GitSignsCurrentLineBlame',
+      },
+    }
+  end
+end
+
 gitsigns.setup {
   current_line_blame = true,
   current_line_blame_opts = {
@@ -9,7 +27,8 @@ gitsigns.setup {
     delay = 300,
     ignore_whitespace = false,
   },
-  current_line_blame_formatter = ' <author>, <author_time:%R> • <summary> (<abbrev_sha>)',
+  current_line_blame_formatter = format_blame_without_diag ' <author>, <author_time:%R> • <summary> (<abbrev_sha>)',
+  current_line_blame_formatter_nc = format_blame_without_diag ' <author>',
   on_attach = function(bufnr)
     -- Navigation
     vim.keymap.set('n', ']c', function()
