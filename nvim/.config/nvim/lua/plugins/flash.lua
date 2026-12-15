@@ -29,22 +29,24 @@ vim.api.nvim_create_autocmd('ColorScheme', {
 })
 
 -- Let demicolon repeat flash.nvim's `f`/`F`/`t`/`T` with `;`/`,`
-local char = require('flash.plugins.char')
-local repeatability = require('demicolon.repeatability')
+local ok_demi, repeatability = pcall(require, 'demicolon.repeatability')
+if ok_demi then
+  local char = require('flash.plugins.char')
 
-local function repeat_flash_char(opts)
-  if not char.char then return end
-  local is_forward = char.motion == 'f' or char.motion == 't'
-  char.jumping = true
-  char.jump((opts.forward == is_forward) and ';' or ',')
-  vim.schedule(function() char.jumping = false end)
-end
-
-local orig_char_jump = char.jump
-char.jump = function(key)
-  local ret = orig_char_jump(key)
-  if char.motions[key] and char.char then
-    repeatability.set_last_move(repeat_flash_char, { forward = char.motion == 'f' or char.motion == 't' })
+  local function repeat_flash_char(opts)
+    if not char.char then return end
+    local is_forward = char.motion == 'f' or char.motion == 't'
+    char.jumping = true
+    char.jump((opts.forward == is_forward) and ';' or ',')
+    vim.schedule(function() char.jumping = false end)
   end
-  return ret
+
+  local orig_char_jump = char.jump
+  char.jump = function(key)
+    local ret = orig_char_jump(key)
+    if char.motions[key] and char.char then
+      repeatability.set_last_move(repeat_flash_char, { forward = char.motion == 'f' or char.motion == 't' })
+    end
+    return ret
+  end
 end

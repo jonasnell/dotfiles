@@ -63,7 +63,7 @@ vim.api.nvim_create_autocmd('ModeChanged', {
 -- Highlight on yank
 vim.api.nvim_create_autocmd('TextYankPost', {
   group = vim.api.nvim_create_augroup('vscode-highlight-yank', { clear = true }),
-  callback = function() vim.hl.on_yank { higroup = 'IncSearch', timeout = 200 } end,
+  callback = function() vim.hl.hl_op { higroup = 'IncSearch', timeout = 200 } end,
 })
 
 -- [[ Plugins ]]

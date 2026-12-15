@@ -12,7 +12,7 @@ tiny_cmdline.setup {
     x = '50%',
     y = '45%',
   },
-  native_types = vim.fn.has('nvim-0.13') == 1 and {} or { '/', '?' },
+  native_types = {},
   title = {
     enabled = false,
     pos = 'center',

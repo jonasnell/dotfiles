@@ -7,7 +7,7 @@
 -- Opts:
 --   group    = vim.api.nvim_create_augroup('name', { clear = true })
 --   pattern  = Glob/filetype filter (e.g. '*.lua', { 'md', 'txt' }; default '*')
---   buffer   = Buffer-local bufnr (mutually exclusive with `pattern`)
+--   buf      = Buffer-local bufnr (mutually exclusive with `pattern`)
 --   callback = function(ev) ... end  (ev.buf, ev.match, ev.file)
 --   command  = Vim Ex command string (alternative to `callback`)
 --   desc     = 'Description'
@@ -24,7 +24,7 @@
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
-  callback = function() vim.hl.on_yank() end,
+  callback = function() vim.hl.hl_op() end,
 })
 
 -- Don't auto-continue comments when pressing o/O in normal mode

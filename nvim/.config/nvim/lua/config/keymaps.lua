@@ -14,7 +14,7 @@
 --     silent = true          (don't echo command in command line)
 --     remap  = true          (allow recursive mapping; default is false)
 --     expr   = true          (rhs is an expression/function returning keys to run)
---     buffer = true / bufnr  (buffer-local mapping)
+--     buf    = true / bufnr  (buffer-local mapping)
 --
 -- Examples:
 --   vim.keymap.set('n', '<leader>w', '<cmd>w<CR>', { desc = 'Save file' })
