@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+PROG="${0##*/}"
 STORE="$HOME/.local/share/plasma-layouts"
 APPLETS="plasma-org.kde.plasma.desktop-appletsrc"
 SHELLRC="plasmashellrc"
 ACTION="${1:-}"
 NAME="${2:-}"
+
+usage() {
+  cat <<EOF
+Usage: $PROG <command> [name]
+
+Commands:
+  save <name>    Save the current Plasma layout
+  load <name>    Load a saved Plasma layout (restarts plasmashell)
+  remove <name>  Delete a saved Plasma layout
+  list           List saved Plasma layouts
+EOF
+}
 
 validate_name() {
   case "${1:-}" in
@@ -55,8 +68,11 @@ case "$ACTION" in
   list)
     ls -1 "$STORE" 2>/dev/null || true
     ;;
+  -h|--help|help)
+    usage
+    ;;
   *)
-    echo "Usage: $0 {save|load|remove|list} [name]"
+    usage >&2
     exit 1
     ;;
 esac
