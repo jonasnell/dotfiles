@@ -65,7 +65,7 @@ style_root = "bg:surface fg:red"
 format = '[$user]($style)'
 
 [hostname]
-disabled = false # set to true to hide hostname (or comment out ssh_only to show only over SSH)
+disabled = true
 ssh_only = false
 style = "bg:surface fg:fg_light"
 format = '[@$hostname]($style)'
@@ -75,13 +75,6 @@ style = "fg:bg_dark bg:orange"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
-
-[directory.substitutions]
-"Documents" = "󰈙 "
-"Downloads" = " "
-"Music" = "󰝚 "
-"Pictures" = " "
-"Developer" = "󰲋 "
 
 [git_branch]
 symbol = ""
