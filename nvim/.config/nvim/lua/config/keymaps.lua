@@ -21,7 +21,11 @@
 --   vim.keymap.set({ 'n', 'x' }, '<leader>x', function() print('hi') end, { desc = 'Run Lua', silent = true })
 
 -- [[ General & Files ]]
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlights' })
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd.nohlsearch()
+  local mc_ns = vim.api.nvim_get_namespaces()['nvim.multicursor']
+  if mc_ns then vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1) end
+end, { desc = 'Clear search highlights and multicursors' })
 vim.keymap.set('n', '<leader>w', '<cmd>w<CR>', { desc = '[W]rite file' })
 vim.keymap.set({ 'n', 'i', 'x' }, '<C-s>', '<cmd>w<CR>', { desc = 'Save file' })
 vim.keymap.set('n', '<leader>q', '<cmd>q<CR>', { desc = '[Q]uit window' })
@@ -77,10 +81,7 @@ vim.keymap.set('n', '<leader>bo', function()
 end, { desc = 'Delete [O]ther buffers' })
 
 -- [[ Windows & Splits ]]
-vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
-vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
-vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
-vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
+-- <C-h/j/k/l> are defined in plugins/vim-tmux-navigator.lua
 
 vim.keymap.set('n', '<C-Up>', '<cmd>resize +2<CR>', { desc = 'Increase window height' })
 vim.keymap.set('n', '<C-Down>', '<cmd>resize -2<CR>', { desc = 'Decrease window height' })

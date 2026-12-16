@@ -40,6 +40,7 @@ require('plugins.gitsigns')
 require('plugins.which-key')
 
 -- Navigation & editing (load demicolon before flash so `;`/`,` are shared)
+require('plugins.vim-tmux-navigator')
 require('plugins.telescope')
 require('plugins.neo-tree')
 require('plugins.demicolon')
