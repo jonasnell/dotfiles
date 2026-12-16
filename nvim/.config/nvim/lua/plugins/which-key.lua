@@ -9,6 +9,7 @@ require('which-key').setup {
     { '<leader>f', group = '[F]ind', mode = { 'n', 'x' } },
     { '<leader>g', group = '[G]it', mode = { 'n', 'x' } },
     { '<leader>s', group = '[S]plit' },
+    { '<leader>S', group = '[S]ession' },
     { '<leader>t', group = '[T]oggle' },
     { 'gr', group = 'LSP Actions', mode = { 'n', 'x' } },
     { 'gz', group = 'Surround', mode = { 'n', 'x' } },
