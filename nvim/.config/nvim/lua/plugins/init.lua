@@ -36,6 +36,7 @@ require('plugins.snacks')
 require('plugins.tiny-cmdline')
 require('plugins.tiny-inline-diagnostic')
 require('plugins.indent_line')
+require('plugins.modicator')
 require('plugins.gitsigns')
 require('plugins.which-key')
 
