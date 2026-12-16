@@ -65,29 +65,13 @@ local palette = {
 }
 
 local mode_hl_map = {
-  MiniStatuslineModeNormal = 'StatusPillModeNormal',
-  MiniStatuslineModeInsert = 'StatusPillModeInsert',
-  MiniStatuslineModeVisual = 'StatusPillModeVisual',
-  MiniStatuslineModeReplace = 'StatusPillModeReplace',
-  MiniStatuslineModeCommand = 'StatusPillModeCommand',
-  MiniStatuslineModeOther = 'StatusPillModeOther',
+  MiniStatuslineModeNormal = 'StatusPillGreen',
+  MiniStatuslineModeInsert = 'StatusPillCyan',
+  MiniStatuslineModeVisual = 'StatusPillPurple',
+  MiniStatuslineModeReplace = 'StatusPillRed',
+  MiniStatuslineModeCommand = 'StatusPillYellow',
+  MiniStatuslineModeOther = 'StatusPillOrange',
 }
-
-local just_saved = false
-local save_timer = vim.uv.new_timer()
-
-vim.api.nvim_create_autocmd('BufWritePost', {
-  group = vim.api.nvim_create_augroup('statusline-save-indicator', { clear = true }),
-  callback = function()
-    just_saved = true
-    vim.cmd.redrawstatus()
-    save_timer:stop()
-    save_timer:start(2000, 0, vim.schedule_wrap(function()
-      just_saved = false
-      vim.cmd.redrawstatus()
-    end))
-  end,
-})
 
 local function set_statusline_hl()
   local hl = vim.api.nvim_set_hl
@@ -95,24 +79,21 @@ local function set_statusline_hl()
   hl(0, 'StatusLine', { fg = palette.fg_light, bg = palette.bg })
   hl(0, 'StatusLineNC', { fg = palette.fg_muted, bg = palette.bg })
 
-  local modes = {
-    StatusPillModeNormal = palette.green,
-    StatusPillModeInsert = palette.cyan,
-    StatusPillModeVisual = palette.purple,
-    StatusPillModeReplace = palette.red,
-    StatusPillModeCommand = palette.yellow,
-    StatusPillModeOther = palette.orange,
+  local accents = {
+    Green = palette.green,
+    Cyan = palette.cyan,
+    Purple = palette.purple,
+    Red = palette.red,
+    Yellow = palette.yellow,
+    Orange = palette.orange,
   }
-  for group, color in pairs(modes) do
-    hl(0, group, { fg = palette.bg_dark, bg = color, bold = true })
-    hl(0, group .. 'Cap', { fg = color, bg = palette.bg })
+  for name, color in pairs(accents) do
+    hl(0, 'StatusPill' .. name, { fg = palette.bg_dark, bg = color, bold = true })
+    hl(0, 'StatusPill' .. name .. 'Cap', { fg = color, bg = palette.bg })
   end
 
   hl(0, 'StatusPillDim', { fg = palette.fg_light, bg = palette.pill_bg })
   hl(0, 'StatusPillDimBold', { fg = palette.fg_light, bg = palette.pill_bg, bold = true })
-  hl(0, 'StatusPillCyan', { fg = palette.cyan, bg = palette.pill_bg })
-  hl(0, 'StatusPillGreen', { fg = palette.green, bg = palette.pill_bg, bold = true })
-  hl(0, 'StatusPillYellow', { fg = palette.yellow, bg = palette.pill_bg, bold = true })
   hl(0, 'StatusPillDimCap', { fg = palette.pill_bg, bg = palette.bg })
 end
 
@@ -121,35 +102,50 @@ local function pill(body_hl, cap_hl, text)
   return string.format('%%#%s#%%#%s#%s%%#%s#%%#StatusLine#', cap_hl, body_hl, text, cap_hl)
 end
 
+local function split_pill(accent, icon, text, bold)
+  if not text or text == '' then return '' end
+  local body_hl = bold and 'StatusPillDimBold' or 'StatusPillDim'
+  if not vim.g.have_nerd_font or not icon or icon == '' then return pill(body_hl, 'StatusPillDimCap', text) end
+  return string.format('%%#StatusPill%sCap#%%#StatusPill%s#%s %%#%s# %s%%#StatusPillDimCap#%%#StatusLine#', accent, accent, icon, body_hl, text)
+end
+
 statusline.setup {
   use_icons = vim.g.have_nerd_font,
   content = {
     active = function()
       local mode, mode_hl = statusline.section_mode { trunc_width = 60 }
-      local git = statusline.section_git { trunc_width = 40 }
-      local diff = statusline.section_diff { trunc_width = 75 }
-      local diagnostics = statusline.section_diagnostics { trunc_width = 75 }
+      local git = vim.trim(statusline.section_git { trunc_width = 40, icon = '' })
+      local diff = vim.trim(statusline.section_diff { trunc_width = 75, icon = '' })
+      local diagnostics = vim.trim(statusline.section_diagnostics { trunc_width = 75, icon = '' })
       local filename = statusline.section_filename { trunc_width = 140 }
       local searchcount = statusline.section_searchcount { trunc_width = 75 }
       local fileinfo = statusline.section_fileinfo { trunc_width = 120 }
 
-      local pill_hl = mode_hl_map[mode_hl] or 'StatusPillModeOther'
+      local pill_hl = mode_hl_map[mode_hl] or 'StatusPillOrange'
       local left = { pill(pill_hl, pill_hl .. 'Cap', mode) }
 
-      local devinfo = table.concat(vim.tbl_filter(function(s) return s ~= '' end, { git, diff, diagnostics }), ' ')
-      if devinfo ~= '' then table.insert(left, pill('StatusPillDim', 'StatusPillDimCap', devinfo)) end
+      local git_info = table.concat(vim.tbl_filter(function(s) return s ~= '' end, { git, diff }), ' ')
+      if git_info ~= '' then table.insert(left, split_pill('Green', '', git_info)) end
 
       local right = {}
-      if just_saved then
-        local icon = vim.g.have_nerd_font and '󰄬 ' or ''
-        table.insert(right, pill('StatusPillGreen', 'StatusPillDimCap', icon .. 'Saved'))
+      if searchcount ~= '' then table.insert(right, split_pill('Yellow', '', searchcount, true)) end
+      if diagnostics ~= '' then
+        local counts = vim.diagnostic.count(0)
+        local accent, icon = 'Cyan', '󰋽'
+        if (counts[vim.diagnostic.severity.ERROR] or 0) > 0 then
+          accent, icon = 'Red', '󰅚'
+        elseif (counts[vim.diagnostic.severity.WARN] or 0) > 0 then
+          accent, icon = 'Yellow', '󰀪'
+        end
+        table.insert(right, split_pill(accent, icon, diagnostics))
       end
-      if searchcount ~= '' then
-        local icon = vim.g.have_nerd_font and ' ' or ''
-        table.insert(right, pill('StatusPillYellow', 'StatusPillDimCap', icon .. searchcount))
+      if fileinfo ~= '' then
+        local ft = vim.bo.filetype
+        local ft_icon = (_G.MiniIcons and ft ~= '') and _G.MiniIcons.get('filetype', ft) or '󰈔'
+        fileinfo = fileinfo:gsub('^' .. vim.pesc(ft_icon) .. '%s+', '')
+        table.insert(right, split_pill('Cyan', ft_icon, fileinfo))
       end
-      if fileinfo ~= '' then table.insert(right, pill('StatusPillCyan', 'StatusPillDimCap', fileinfo)) end
-      table.insert(right, pill('StatusPillDimBold', 'StatusPillDimCap', '%l:%v'))
+      table.insert(right, split_pill('Orange', '', '%l:%v', true))
 
       return table.concat(left, ' ') .. ' %<' .. filename .. ' %=' .. table.concat(right, ' ')
     end,

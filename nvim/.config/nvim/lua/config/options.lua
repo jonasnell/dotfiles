@@ -84,12 +84,10 @@ ui2.enable {
   },
 }
 
--- Suppress file write messages (handled by statusline pill) and per-step undo/redo counts,
--- while keeping boundary notices ("Already at oldest/newest change")
+-- Suppress per-step undo/redo counts while keeping boundary notices ("Already at oldest/newest change")
 if ui2.msg then
   local orig_msg_show = ui2.msg.msg_show
   ui2.msg.msg_show = function(kind, content, replace_last, history, append, id, trigger)
-    if kind == 'progress' and id == 'bufwrite' then return end
     if kind == 'undo' then
       local chunks = {}
       for _, chunk in ipairs(content) do chunks[#chunks + 1] = chunk[2] end
