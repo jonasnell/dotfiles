@@ -1,0 +1,177 @@
+" ==============================================================================
+" 1. GENERAL & BEHAVIOR
+" ==============================================================================
+
+set encoding=utf-8
+filetype plugin indent on
+
+" Keep Vim state files in XDG state dir so ~ and ~/.config/vim stay clean
+let s:state_dir = expand('~/.local/state/vim')
+call mkdir(s:state_dir . '/undo', 'p', 0700)
+call mkdir(s:state_dir . '/swap', 'p', 0700)
+let &viminfofile = s:state_dir . '/viminfo'
+let &undodir = s:state_dir . '/undo//'
+let &directory = s:state_dir . '/swap//'
+let g:netrw_home = s:state_dir
+
+set undofile
+set backspace=indent,eol,start
+set hidden
+set mouse=a
+set confirm
+set shortmess+=I
+set updatetime=250
+set timeoutlen=300
+
+" Fix Escape delay
+set ttimeout
+set ttimeoutlen=10
+
+" Cursor shapes per mode
+let &t_ti ..= "\e[1 q"
+let &t_te ..= "\e[0 q"
+let &t_SI = "\e[5 q"
+let &t_SR = "\e[3 q"
+let &t_EI = "\e[1 q"
+
+augroup vimrc_general
+  autocmd!
+  " Do not auto-continue comments when opening lines with o/O
+  autocmd FileType * setlocal formatoptions-=o
+  " Show cursorline only in the active window
+  autocmd WinEnter,BufEnter * setlocal cursorline
+  autocmd WinLeave * setlocal nocursorline
+augroup END
+
+
+" ==============================================================================
+" 2. UI & APPEARANCE
+" ==============================================================================
+
+set number
+set relativenumber
+set cursorline
+set scrolloff=10
+set smoothscroll
+set splitright
+set splitbelow
+set laststatus=2
+set noshowmode
+set noruler
+set noshowcmd
+set fillchars=vert:│,eob:\ ,stl:\ ,stlnc:\ 
+
+set wildmenu
+set wildmode=longest:full,full
+set wildignore=*.docx,*.jpg,*.png,*.gif,*.pdf,*.pyc,*.exe,*.flv,*.img,*.xlsx
+
+
+" ==============================================================================
+" 3. INDENTATION & SEARCH
+" ==============================================================================
+
+set tabstop=4
+set shiftwidth=4
+set softtabstop=4
+set expandtab
+set autoindent
+set breakindent
+
+set hlsearch
+set incsearch
+set ignorecase
+set smartcase
+
+
+" ==============================================================================
+" 4. KEYMAPS
+" ==============================================================================
+
+nnoremap <Space> <Nop>
+let mapleader = " "
+
+" Files & search
+nnoremap <leader>w :w<CR>
+nnoremap <C-s> :w<CR>
+inoremap <C-s> <C-o>:w<CR>
+xnoremap <C-s> <Esc>:w<CR>
+nnoremap <leader>q :q<CR>
+nnoremap <leader>Q :qa<CR>
+nnoremap <silent> <leader><leader> :noh<CR>
+
+" Clipboard
+nnoremap Y y$
+nnoremap <leader>y "+y
+xnoremap <leader>y "+y
+nnoremap <leader>Y "+y$
+nnoremap <leader>a :%y+<CR>
+nnoremap <leader>d "+d
+xnoremap <leader>d "+d
+nnoremap <leader>D "_d
+xnoremap <leader>D "_d
+nnoremap <leader>p "+p
+nnoremap <leader>P "+P
+xnoremap <leader>p "+p
+xnoremap <leader>P "+P
+
+" Editing
+inoremap <S-Tab> <C-d>
+inoremap <C-BS> <C-g>u<C-w>
+inoremap , ,<C-g>u
+inoremap . .<C-g>u
+inoremap ; ;<C-g>u
+xnoremap < <gv
+xnoremap > >gv
+xnoremap <silent> J :m '>+1<CR>gv=gv
+xnoremap <silent> K :m '<-2<CR>gv=gv
+nnoremap <leader>r :%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>
+
+" Navigation & scrolling
+nnoremap <expr> j v:count == 0 ? 'gj' : 'j'
+xnoremap <expr> j v:count == 0 ? 'gj' : 'j'
+nnoremap <expr> k v:count == 0 ? 'gk' : 'k'
+xnoremap <expr> k v:count == 0 ? 'gk' : 'k'
+nnoremap <C-u> <C-u>zz
+nnoremap <C-d> <C-d>zz
+nnoremap n nzzzv
+nnoremap N Nzzzv
+
+" Buffers & splits
+nnoremap <S-h> :bprevious<CR>
+nnoremap <S-l> :bnext<CR>
+nnoremap <leader>bb :e #<CR>
+nnoremap <leader>bd :bdelete<CR>
+nnoremap <leader>bD :bdelete!<CR>
+nnoremap <leader>bo :%bd\|e#\|bd#<CR>
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+nnoremap <silent> <C-Up>    :resize +2<CR>
+nnoremap <silent> <C-Down>  :resize -2<CR>
+nnoremap <silent> <C-Left>  :vertical resize -2<CR>
+nnoremap <silent> <C-Right> :vertical resize +2<CR>
+nnoremap <leader>sv <C-w>v
+nnoremap <leader>sh <C-w>s
+nnoremap <leader>se <C-w>=
+nnoremap <leader>sx <C-w>c
+
+" Toggles & terminal
+nnoremap <leader>ts :setlocal spell! spell?<CR>
+nnoremap <leader>tl :setlocal wrap! wrap?<CR>
+tnoremap <Esc><Esc> <C-\><C-n>
+
+
+" ==============================================================================
+" 5. THEME
+" ==============================================================================
+
+set background=dark
+syntax enable
+
+" Explicit truecolor sequences so termguicolors works under tmux-256color
+let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+set termguicolors
+
+colorscheme monokai-pro-spectrum
