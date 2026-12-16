@@ -8,11 +8,25 @@ if vim.g.have_nerd_font then
 end
 
 -- [[ Textobjects & Editing ]]
-require('mini.ai').setup {
+local ai = require('mini.ai')
+ai.setup {
   -- Avoid conflicts with Neovim 0.12's built-in incremental selection
   mappings = {
     around_next = 'aa',
     inside_next = 'ii',
+  },
+  custom_textobjects = {
+    -- Restore standard Vim behavior: `ib`/`ab` only matches `()` (not `{}` or `[]`)
+    b = false,
+    -- Treesitter-powered code textobjects (queries from nvim-treesitter-textobjects)
+    f = ai.gen_spec.treesitter { a = '@function.outer', i = '@function.inner' },
+    c = ai.gen_spec.treesitter { a = '@class.outer', i = '@class.inner' },
+    o = ai.gen_spec.treesitter {
+      a = { '@block.outer', '@conditional.outer', '@loop.outer' },
+      i = { '@block.inner', '@conditional.inner', '@loop.inner' },
+    },
+    -- Keep mini.ai's function-call textobject on `u` (usage), like LazyVim
+    u = ai.gen_spec.function_call(),
   },
   n_lines = 500,
 }
