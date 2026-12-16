@@ -1,19 +1,16 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
 format = """
-[](surface)\
 $os\
 $username\
 $hostname\
 [ ](bg:surface)\
-[](fg:prev_bg bg:orange)\
 $directory\
-[](fg:orange)\
-( [](surface)$git_branch$git_status[](surface))\
-( [](surface)$c$rust$golang$nodejs$php$java$kotlin$haskell$python[](surface))\
-( [](surface)$container[](surface))\
-( [](surface)$jobs[](surface))\
-( [](surface)$cmd_duration[](surface))\
+( [](green)$git_branch$git_status[](surface))\
+$c$rust$golang$nodejs$php$java$kotlin$haskell$python\
+$container\
+$jobs\
+$cmd_duration\
 $line_break$character"""
 
 palette = 'monokai_pro_spectrum'
@@ -34,8 +31,8 @@ purple = '#948ae3'
 
 [os]
 disabled = false
-style = "bg:surface fg:fg_light"
-format = '[ $symbol ]($style)'
+style = "fg:bg_dark bg:cyan"
+format = '[](cyan)[$symbol ]($style)'
 
 [os.symbols]
 Windows = "󰍲"
@@ -61,8 +58,8 @@ RedHatEnterprise = "󱄛"
 [username]
 show_always = true
 style_user = "bg:surface fg:fg_light"
-style_root = "bg:surface fg:red"
-format = '[$user]($style)'
+style_root = "bg:surface fg:red bold"
+format = '[ $user]($style)'
 
 [hostname]
 disabled = true
@@ -71,80 +68,80 @@ style = "bg:surface fg:fg_light"
 format = '[@$hostname]($style)'
 
 [directory]
-style = "fg:bg_dark bg:orange"
-format = "[ $path ]($style)"
+style = "fg:bg_dark bg:orange bold"
+format = "[ 󰉋 $path]($style)[](orange)"
 truncation_length = 3
 truncation_symbol = "…/"
 
 [git_branch]
 symbol = ""
-style = "bg:surface fg:green"
-format = '[ $symbol $branch ]($style)'
+style = "fg:fg_light bg:surface"
+format = '[$symbol ](fg:bg_dark bg:green)[ $branch]($style)'
 
 [git_status]
-style = "bg:surface fg:green"
-format = '[($all_status$ahead_behind )]($style)'
+style = "fg:fg_light bg:surface"
+format = '([ $all_status$ahead_behind]($style))'
 
 [c]
 symbol = ""
-style = "bg:surface fg:cyan"
-format = '[ $symbol( $version) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](cyan)[$symbol ](fg:bg_dark bg:cyan)[( $version)]($style)[](surface)'
 
 [rust]
 symbol = ""
-style = "bg:surface fg:orange"
-format = '[ $symbol( $version) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](orange)[$symbol ](fg:bg_dark bg:orange)[( $version)]($style)[](surface)'
 
 [golang]
 symbol = ""
-style = "bg:surface fg:cyan"
-format = '[ $symbol( $version) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](cyan)[$symbol ](fg:bg_dark bg:cyan)[( $version)]($style)[](surface)'
 
 [nodejs]
 symbol = ""
-style = "bg:surface fg:green"
-format = '[ $symbol( $version) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](green)[$symbol ](fg:bg_dark bg:green)[( $version)]($style)[](surface)'
 
 [php]
 symbol = ""
-style = "bg:surface fg:purple"
-format = '[ $symbol( $version) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](purple)[$symbol ](fg:bg_dark bg:purple)[( $version)]($style)[](surface)'
 
 [java]
 symbol = ""
-style = "bg:surface fg:red"
-format = '[ $symbol( $version) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](red)[$symbol ](fg:bg_dark bg:red)[( $version)]($style)[](surface)'
 
 [kotlin]
 symbol = ""
-style = "bg:surface fg:purple"
-format = '[ $symbol( $version) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](purple)[$symbol ](fg:bg_dark bg:purple)[( $version)]($style)[](surface)'
 
 [haskell]
 symbol = ""
-style = "bg:surface fg:purple"
-format = '[ $symbol( $version) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](purple)[$symbol ](fg:bg_dark bg:purple)[( $version)]($style)[](surface)'
 
 [python]
 symbol = ""
-style = "bg:surface fg:cyan"
-format = '[ $symbol( $version)( \($virtualenv\)) ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](cyan)[$symbol ](fg:bg_dark bg:cyan)[( $version)( \($virtualenv\))]($style)[](surface)'
 
 [container]
 symbol = "⬢"
-style = "bg:surface fg:red"
-format = '[ $symbol $name ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](red)[$symbol ](fg:bg_dark bg:red)[ $name]($style)[](surface)'
 
 [jobs]
 symbol = "✦"
 number_threshold = 1
-style = "bg:surface fg:purple"
-format = '[ $symbol $number ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](purple)[$symbol ](fg:bg_dark bg:purple)[ $number]($style)[](surface)'
 
 [cmd_duration]
 min_time = 2000
-style = "bg:surface fg:yellow"
-format = '[  $duration ]($style)'
+style = "fg:fg_light bg:surface"
+format = ' [](yellow)[ ](fg:bg_dark bg:yellow)[ $duration]($style)[](surface)'
 
 [line_break]
 disabled = false
