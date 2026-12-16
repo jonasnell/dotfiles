@@ -20,6 +20,22 @@ require('snacks').setup {
         { icon = ' ', key = 'n', desc = 'New File', action = ':ene | startinsert' },
         { icon = ' ', key = 'g', desc = 'Find Text', action = ':Telescope live_grep' },
         { icon = ' ', key = 'r', desc = 'Recent Files', action = ':Telescope oldfiles' },
+        {
+          icon = ' ',
+          key = 's',
+          desc = 'Restore Session',
+          action = function()
+            local loaded = false
+            local id = vim.api.nvim_create_autocmd('User', {
+              pattern = 'PersistenceLoadPre',
+              once = true,
+              callback = function() loaded = true end,
+            })
+            require('persistence').load()
+            pcall(vim.api.nvim_del_autocmd, id)
+            if not loaded then vim.notify('No saved session for this directory', vim.log.levels.INFO) end
+          end,
+        },
         { icon = ' ', key = 'c', desc = 'Config', action = ":lua require('telescope.builtin').find_files({ cwd = vim.fn.stdpath('config') })" },
         { icon = '󰏗 ', key = 'u', desc = 'Update Plugins', action = ':lua vim.pack.update()' },
         { icon = ' ', key = 'm', desc = 'Mason', action = ':Mason' },
