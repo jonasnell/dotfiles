@@ -1,4 +1,7 @@
-vim.pack.add { 'https://github.com/stevearc/oil.nvim' }
+vim.pack.add {
+  'https://github.com/stevearc/oil.nvim',
+  'https://github.com/refractalize/oil-git-status.nvim',
+}
 
 require('oil').setup {
   -- Keep neo-tree in charge of netrw / `nvim .`; open oil explicitly with `-`
@@ -6,6 +9,9 @@ require('oil').setup {
   delete_to_trash = true,
   skip_confirm_for_simple_edits = true,
   watch_for_changes = true,
+  win_options = {
+    signcolumn = 'yes:2',
+  },
   view_options = {
     show_hidden = true,
   },
@@ -18,5 +24,7 @@ require('oil').setup {
     ['<leader>sh'] = { 'actions.select', opts = { horizontal = true } },
   },
 }
+
+require('oil-git-status').setup()
 
 vim.keymap.set('n', '-', '<cmd>Oil<CR>', { desc = 'Open parent directory (Oil)' })
