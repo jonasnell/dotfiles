@@ -26,6 +26,7 @@ require('conform').setup {
     bash = { 'shfmt' },
     tex = { 'tex-fmt' },
     markdown = { 'prettier' },
+    javascript = { 'prettier' },
   },
 }
 

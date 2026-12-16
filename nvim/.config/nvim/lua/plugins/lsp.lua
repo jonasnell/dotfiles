@@ -72,11 +72,12 @@ local servers = {
     on_attach = function(client) client.server_capabilities.hoverProvider = false end,
   },
 
-  -- Rust, Bash, Markdown, LaTeX
+  -- Rust, Bash, Markdown, LaTeX, JavaScript/TypeScript
   rust_analyzer = {},
   bashls = {},
   marksman = {},
   texlab = {},
+  ts_ls = {},
 }
 
 require('mason').setup {}
