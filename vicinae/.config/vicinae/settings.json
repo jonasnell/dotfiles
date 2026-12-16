@@ -89,13 +89,32 @@
       "shortcuts:sct-432842b33373",
       "scripts:note-to-self.sh",
       "scripts:multi-line-note.sh",
-      "scripts:translate.sh"
+      "scripts:translate.sh",
+      "ai:quick"
    ],
    "fallbacks": [
       "shortcuts:sct-432842b33373",
       "@mblode/store.raycast.google-search:index"
    ],
    "providers": {
+      "ai": {
+         "preferences": {
+            "providers": {
+               "antigravity": {
+                  "type": "antigravity",
+                  "fields": {}
+               }
+            },
+            "defaultModel": "antigravity:gemini-4-hydrogen",
+            "instructions": "",
+            "enableTools": true
+         },
+         "entrypoints": {
+            "quick": {
+               "alias": "ai"
+            }
+         }
+      },
       "clipboard": {
          "entrypoints": {
             "clear": {
