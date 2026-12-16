@@ -22,6 +22,7 @@ require('snacks').setup {
         { icon = ' ', key = 'r', desc = 'Recent Files', action = ':Telescope oldfiles' },
         { icon = ' ', key = 'c', desc = 'Config', action = ":lua require('telescope.builtin').find_files({ cwd = vim.fn.stdpath('config') })" },
         { icon = '󰏗 ', key = 'u', desc = 'Update Plugins', action = ':lua vim.pack.update()' },
+        { icon = ' ', key = 'm', desc = 'Mason', action = ':Mason' },
         { icon = ' ', key = 'q', desc = 'Quit', action = ':qa' },
       },
     },
