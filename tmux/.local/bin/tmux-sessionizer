@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s nullglob
+
+PROJECTS_FILE="${XDG_DATA_HOME:-$HOME/.local/share}/tmux/projects"
+
+# Parent directories whose immediate subdirectories are listed automatically
+SEARCH_DIRS=(
+  "$HOME/projects"
+  "$HOME/Projects"
+  "$HOME/dev"
+  "$HOME/code"
+  "$HOME/work"
+)
+
+# Seed default pinned projects once if the bookmark file does not exist yet
+init_projects_file() {
+  if [[ ! -e "$PROJECTS_FILE" ]]; then
+    mkdir -p "$(dirname "$PROJECTS_FILE")"
+    touch "$PROJECTS_FILE"
+    local dir
+    for dir in "$HOME/dotfiles" "$HOME/Vault"; do
+      [[ -d "$dir" ]] && printf '%s\n' "$dir" >> "$PROJECTS_FILE"
+    done
+  fi
+}
+
+pretty_path() {
+  printf '%s' "${1/#$HOME/\~}"
+}
+
+sanitize_name() {
+  printf '%s' "$1" | tr '. :' '___'
+}
+
+make_session_name() {
+  local dir="$1"
+  local leaf name rel rest course
+  leaf="$(sanitize_name "$(basename "$dir")")"
+  name="$leaf"
+
+  # For nested Uni projects (~/Uni/<semester>/<course>/...), prefix with <course>_
+  # unless the folder name already starts with the course name
+  if [[ "$dir" == "$HOME/Uni/"*/*/* ]]; then
+    rel="${dir#"$HOME/Uni/"}"
+    rest="${rel#*/}"
+    course="$(sanitize_name "${rest%%/*}")"
+    if [[ "${leaf,,}" != "${course,,}"* ]]; then
+      name="${course}_${leaf}"
+    fi
+  fi
+
+  # Disambiguate if another active tmux session already uses this name for a different path
+  local parent="$dir"
+  local candidate="$name"
+  local existing_path
+  while tmux has-session -t "=$candidate" 2>/dev/null; do
+    existing_path="$(tmux display-message -p -t "=$candidate" '#{session_path}' 2>/dev/null || true)"
+    if [[ -n "$existing_path" && "$(realpath -m "$existing_path")" == "$(realpath -m "$dir")" ]]; then
+      break
+    fi
+    parent="$(dirname "$parent")"
+    [[ "$parent" == "/" || "$parent" == "." ]] && break
+    candidate="$(sanitize_name "$(basename "$parent")")_${candidate}"
+  done
+
+  printf '%s' "$candidate"
+}
+
+cmd_add() {
+  init_projects_file
+  local target
+  target="$(realpath "${1:-$PWD}")"
+  if [[ ! -d "$target" ]]; then
+    printf 'Not a directory: %s\n' "$target" >&2
+    exit 1
+  fi
+
+  if ! grep -Fxq -- "$target" "$PROJECTS_FILE"; then
+    printf '%s\n' "$target" >> "$PROJECTS_FILE"
+    printf 'Pinned: %s\n' "$(pretty_path "$target")"
+  else
+    printf 'Already pinned: %s\n' "$(pretty_path "$target")"
+  fi
+}
+
+cmd_rm() {
+  init_projects_file
+  if [[ ! -s "$PROJECTS_FILE" ]]; then
+    printf 'No pinned projects.\n'
+    exit 0
+  fi
+
+  local target=""
+  if [[ $# -ge 1 ]]; then
+    target="$(realpath -m "$1")"
+  elif grep -Fxq -- "$(realpath "$PWD")" "$PROJECTS_FILE"; then
+    target="$(realpath "$PWD")"
+  else
+    if ! command -v fzf >/dev/null 2>&1; then
+      printf 'Pass a directory path or install fzf to pick interactively.\n' >&2
+      exit 1
+    fi
+    local picked
+    picked="$(sed "s|^$HOME|~|" "$PROJECTS_FILE" | fzf --reverse --prompt='unpin > ' --border=none)" || exit 0
+    [[ -z "$picked" ]] && exit 0
+    target="${picked/#\~/$HOME}"
+  fi
+
+  if ! grep -Fxq -- "$target" "$PROJECTS_FILE"; then
+    printf 'Not pinned: %s\n' "$(pretty_path "$target")"
+    exit 0
+  fi
+
+  local tmp
+  tmp="$(mktemp)"
+  grep -Fxv -- "$target" "$PROJECTS_FILE" > "$tmp" || true
+  mv "$tmp" "$PROJECTS_FILE"
+  printf 'Unpinned: %s\n' "$(pretty_path "$target")"
+}
+
+cmd_list() {
+  init_projects_file
+  if [[ ! -s "$PROJECTS_FILE" ]]; then
+    printf 'No pinned projects.\n'
+    exit 0
+  fi
+  sed "s|^$HOME|~|" "$PROJECTS_FILE"
+}
+
+collect_candidates() {
+  init_projects_file
+
+  # Active tmux sessions first
+  tmux list-sessions -F '[tmux] #{session_name}' 2>/dev/null || true
+
+  # Pinned projects
+  if [[ -f "$PROJECTS_FILE" ]]; then
+    local line
+    while IFS= read -r line; do
+      [[ -n "$line" && -d "$line" ]] && printf '%s\n' "$(pretty_path "$line")"
+    done < "$PROJECTS_FILE"
+  fi
+
+  local dir sub
+  for dir in "${SEARCH_DIRS[@]}"; do
+    [[ -d "$dir" ]] || continue
+    for sub in "$dir"/*/; do
+      sub="${sub%/}"
+      [[ -d "$sub" ]] && printf '%s\n' "$(pretty_path "$sub")"
+    done
+  done
+
+  if command -v zoxide >/dev/null 2>&1; then
+    zoxide query -l 2>/dev/null | sed "s|^$HOME|~|" || true
+  fi
+}
+
+case "${1:-}" in
+  --add|-a)
+    shift
+    cmd_add "$@"
+    exit 0
+    ;;
+  --rm|-r)
+    shift
+    cmd_rm "$@"
+    exit 0
+    ;;
+  --list|-l)
+    cmd_list
+    exit 0
+    ;;
+  --help|-h)
+    cat <<EOF
+Usage: tmux-sessionizer [DIR | --add [DIR] | --rm [DIR] | --list]
+EOF
+    exit 0
+    ;;
+esac
+
+if [[ $# -eq 1 ]]; then
+  selected="$1"
+else
+  if ! command -v fzf >/dev/null 2>&1; then
+    printf 'fzf is required: sudo dnf install fzf\n' >&2
+    read -r -n 1 -s -p 'Press any key to close...'
+    exit 1
+  fi
+
+  selected="$(
+    collect_candidates \
+      | awk '!seen[$0]++' \
+      | fzf --reverse --prompt='project > ' --border=none \
+            --color='bg+:#363537,fg:#f7f1ff,fg+:#f7f1ff,hl:#fce566,hl+:#fce566,pointer:#7bd88f,prompt:#5ad4e6,info:#69676c'
+  )" || exit 0
+fi
+
+[[ -z "$selected" ]] && exit 0
+
+if [[ "$selected" == "[tmux] "* ]]; then
+  session_name="${selected#\[tmux\] }"
+else
+  selected="$(realpath "${selected/#\~/$HOME}")"
+  [[ -d "$selected" ]] || exit 1
+  session_name="$(make_session_name "$selected")"
+  if ! tmux has-session -t "=$session_name" 2>/dev/null; then
+    tmux new-session -ds "$session_name" -c "$selected"
+  fi
+fi
+
+if [[ -n "${TMUX:-}" ]]; then
+  tmux switch-client -t "=$session_name"
+else
+  tmux attach-session -t "=$session_name"
+fi
