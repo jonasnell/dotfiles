@@ -12,9 +12,11 @@ export EDITOR=/usr/bin/nvim
 HISTTIMEFORMAT="%F %T  "
 HISTSIZE=-1
 HISTFILESIZE=-1
-export HISTCONTROL=ignoreboth
-shopt -s histappend
-PROMPT_COMMAND="history -a; history -n; ${PROMPT_COMMAND:-}"
+export HISTCONTROL=ignoredups
+shopt -s histappend cmdhist
+PROMPT_COMMAND="history -a; ${PROMPT_COMMAND:-}"
+trap 'history -a; trap - HUP; kill -HUP $$' HUP
+trap 'history -a; trap - TERM; kill -TERM $$' TERM
 
 # Store configs in .config
 export SCIKIT_LEARN_DATA="$HOME/.cache/scikit_learn_data"
