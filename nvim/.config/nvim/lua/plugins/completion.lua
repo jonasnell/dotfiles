@@ -1,4 +1,18 @@
-vim.pack.add { { src = 'https://github.com/saghen/blink.cmp', version = vim.version.range '1.*' } }
+vim.pack.add {
+  { src = 'https://github.com/L3MON4D3/LuaSnip', version = vim.version.range '2.*' },
+  { src = 'https://github.com/saghen/blink.cmp', version = vim.version.range '1.*' },
+}
+
+local luasnip = require('luasnip')
+luasnip.setup {
+  enable_autosnippets = true,
+  store_selection_keys = '<Tab>',
+  update_events = 'TextChanged,TextChangedI',
+}
+luasnip.filetype_extend('markdown', { 'tex' })
+require('luasnip.loaders.from_lua').lazy_load {
+  paths = vim.fn.stdpath 'config' .. '/lua/snippets',
+}
 
 require('blink.cmp').setup {
   keymap = {
@@ -6,6 +20,26 @@ require('blink.cmp').setup {
     ['<C-space>'] = false, -- Free up for tmux prefix
     ['<C-n>'] = { 'show', 'select_next', 'fallback' },
     ['<C-p>'] = { 'show', 'select_prev', 'fallback' },
+    ['<Tab>'] = {
+      function()
+        if luasnip.expand_or_locally_jumpable() then
+          luasnip.expand_or_jump()
+          return true
+        end
+      end,
+      'snippet_forward',
+      'fallback',
+    },
+    ['<S-Tab>'] = {
+      function()
+        if luasnip.locally_jumpable(-1) then
+          luasnip.jump(-1)
+          return true
+        end
+      end,
+      'snippet_backward',
+      'fallback',
+    },
   },
   appearance = { nerd_font_variant = 'mono' },
   completion = {
@@ -17,7 +51,7 @@ require('blink.cmp').setup {
       lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
     },
   },
-  snippets = { preset = 'default' },
+  snippets = { preset = 'luasnip' },
   fuzzy = { implementation = 'prefer_rust_with_warning' },
   signature = { enabled = true },
 }
