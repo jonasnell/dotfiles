@@ -17,6 +17,7 @@ set keyseq-timeout 0
 # add vi ins-mode bindings
 set keymap vi-insert
 "\C-l": clear-screen
+"\e[127;5u": vi-unix-word-rubout
 
 # add vi cmd-mode bindings
 set keymap vi-command
