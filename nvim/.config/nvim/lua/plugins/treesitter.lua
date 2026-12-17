@@ -41,6 +41,8 @@ local available = ts.get_available()
 vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('custom-treesitter', { clear = true }),
   callback = function(ev)
+    -- Let VimTeX handle .tex syntax/indent so vimtex#syntax#in_mathzone() works
+    if ev.match == 'tex' or ev.match == 'plaintex' then return end
     local buf = ev.buf
     local lang = vim.treesitter.language.get_lang(ev.match)
     if not lang then return end

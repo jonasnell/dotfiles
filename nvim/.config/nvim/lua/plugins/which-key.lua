@@ -8,6 +8,7 @@ require('which-key').setup {
     { '<leader>c', group = '[C]ode', mode = { 'n', 'x' } },
     { '<leader>f', group = '[F]ind', mode = { 'n', 'x' } },
     { '<leader>g', group = '[G]it', mode = { 'n', 'x' } },
+    { '<leader>l', group = '[L]aTeX' },
     { '<leader>s', group = '[S]plit' },
     { '<leader>S', group = '[S]ession' },
     { '<leader>t', group = '[T]oggle' },
