@@ -128,6 +128,8 @@ statusline.setup {
       if git_info ~= '' then table.insert(left, split_pill('Green', '', git_info)) end
 
       local right = {}
+      local reg = vim.fn.reg_recording()
+      if reg ~= '' then table.insert(right, split_pill('Red', '󰑋', 'REC @' .. reg, true)) end
       if searchcount ~= '' then table.insert(right, split_pill('Yellow', '', searchcount, true)) end
       if diagnostics ~= '' then
         local counts = vim.diagnostic.count(0)
@@ -159,4 +161,9 @@ set_statusline_hl()
 vim.api.nvim_create_autocmd('ColorScheme', {
   group = vim.api.nvim_create_augroup('custom-statusline-hl', { clear = true }),
   callback = set_statusline_hl,
+})
+
+vim.api.nvim_create_autocmd({ 'RecordingEnter', 'RecordingLeave' }, {
+  group = vim.api.nvim_create_augroup('custom-statusline-recording', { clear = true }),
+  callback = function() vim.schedule(vim.cmd.redrawstatus) end,
 })
