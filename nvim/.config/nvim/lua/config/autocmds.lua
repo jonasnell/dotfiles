@@ -32,3 +32,14 @@ vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('disable-auto-comment', { clear = true }),
   callback = function() vim.opt_local.formatoptions:remove { 'o' } end,
 })
+
+-- Toggle relative line numbers off in Insert mode and inactive windows
+local numtoggle = vim.api.nvim_create_augroup('user-numbertoggle', { clear = true })
+vim.api.nvim_create_autocmd({ 'BufEnter', 'FocusGained', 'InsertLeave', 'WinEnter' }, {
+  group = numtoggle,
+  callback = function() if vim.wo.number and vim.fn.mode() ~= 'i' then vim.wo.relativenumber = true end end,
+})
+vim.api.nvim_create_autocmd({ 'BufLeave', 'FocusLost', 'InsertEnter', 'WinLeave' }, {
+  group = numtoggle,
+  callback = function() if vim.wo.number then vim.wo.relativenumber = false end end,
+})
