@@ -5,6 +5,7 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 ## Included Configs
 
 - **bash** – Shell config, aliases, functions, and readline settings
+- **fastfetch** - Fastfetch system info config
 - **keyd** – System-wide key remapping and libinput quirk (installed via `./install.sh keyd`)
 - **kitty** - Kitty terminal config
 - **nvim** – Neovim setup
