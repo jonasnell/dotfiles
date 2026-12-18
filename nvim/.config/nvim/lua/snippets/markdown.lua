@@ -11,7 +11,7 @@ local in_text = require('plugins.latex').in_text
 return {
   s({ trig = 'wsk', wordTrig = true, priority = 1500 }, t 'Wahrscheinlichkeit', { condition = in_text }),
   s(
-    { trig = '^(?:(#{1,6})|([1-6])#)(\\S*)[ \\t]*', trigEngine = 'ecma', wordTrig = false },
+    { trig = '^(?:(#{1,6})|([1-6])#)(\\S*)[ \\t]*', trigEngine = 'ecma', wordTrig = false, hidden = true },
     d(1, function(_, snip)
       local c1, c2, slide = snip.captures[1], snip.captures[2], snip.captures[3]
       local hashes = (c1 and c1 ~= '') and c1 or string.rep('#', tonumber(c2) or 1)

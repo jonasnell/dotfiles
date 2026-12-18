@@ -13,7 +13,6 @@ local in_math = latex.in_math
 local in_display = latex.in_display_math
 local in_text = latex.in_text
 
--- Variables matching obsidian/Vault/.obsidian/latex-suite/variables.js
 local GREEK = table.concat({
   'alpha', 'beta', 'gamma', 'Gamma', 'delta', 'Delta', 'varepsilon', 'epsilon',
   'zeta', 'eta', 'vartheta', 'theta', 'Theta', 'iota', 'kappa', 'lambda', 'Lambda',
@@ -33,7 +32,7 @@ local SYMBOL = table.concat({
   'supseteq', 'supset', 'cup', 'cap', 'setminus', 'times', 'otimes', 'oplus',
   'approx', 'equiv', 'propto', 'simeq', 'sim', 'cong', 'nabla', 'partial', 'ell',
   'wp', 'Re', 'Im', 'to', 'gets', 'implies', 'impliedby', 'leftrightarrow', 'iff',
-  'mapsto', 'in', 'cdots', 'vdots', 'ddots', 'dots', 'leq', 'geq', 'neq',
+  'mapsto', 'in', 'cdot', 'cdots', 'vdots', 'ddots', 'dots', 'leq', 'geq', 'neq',
 }, '|')
 
 local ATOM = ('(\\\\(?:%s|ell|nabla|partial)|(?<![\\\\a-zA-Z])[a-zA-Z])'):format(GREEK)
@@ -49,7 +48,7 @@ local function visual_or_insert(_, parent)
   return sn(nil, { i(1) })
 end
 
--- Check for `$$` typed immediately inside an auto-expanded `$|$`
+-- Detect $$ typed inside $|$
 local function in_empty_inline_for_display()
   local pos = vim.api.nvim_win_get_cursor(0)
   local line = vim.api.nvim_get_current_line()
@@ -64,17 +63,17 @@ local manual = {
   -- Environments
   s(
     { trig = '(?<![\\\\a-zA-Z])(cases|align|aligned|gather|gathered|split|[pbvBV]?matrix)', trigEngine = 'ecma', wordTrig = false },
-    fmta('\\begin{<>}\n<>\n\\end{<>}', { cap(1), i(1), cap(1) }),
+    fmta('\\begin{<>}\n<>\n\\end{<>}', { cap(1), i(0), cap(1) }),
     { condition = in_math }
   ),
   s(
     { trig = 'array', wordTrig = true },
-    fmta('\\begin{array}{<>}\n<>\n\\end{array}', { i(1, 'l'), i(2) }),
+    fmta('\\begin{array}{<>}\n<>\n\\end{array}', { i(1, 'l'), i(0) }),
     { condition = in_math }
   ),
   s(
     { trig = 'beg', wordTrig = true },
-    fmta('\\begin{<>}\n<>\n\\end{<>}', { i(1), i(2), rep(1) }),
+    fmta('\\begin{<>}\n<>\n\\end{<>}', { i(1), i(0), rep(1) }),
     { condition = in_math }
   ),
 
@@ -197,14 +196,14 @@ local autos = {
   s({ trig = '^^', wordTrig = false }, fmta('^{<>}<>', { i(1), i(0) }), { condition = in_math }),
   s({ trig = '__', wordTrig = false }, fmta('_{<>}<>', { i(1), i(0) }), { condition = in_math }),
 
-  -- Brackets (also wrap visual selection stored via Tab in visual mode)
+  -- Brackets
   s({ trig = '\\{', wordTrig = false, priority = 1100 }, fmta('\\{<>\\}<>', { i(1), i(0) }), { condition = in_math }),
   s({ trig = '(', wordTrig = false }, fmta('(<>)<>', { d(1, visual_or_insert), i(0) }), { condition = in_math }),
   s({ trig = '[', wordTrig = false }, fmta('[<>]<>', { d(1, visual_or_insert), i(0) }), { condition = in_math }),
   s({ trig = '{', wordTrig = false }, fmta('{<>}<>', { d(1, visual_or_insert), i(0) }), { condition = in_math }),
 }
 
--- Greek letters (; = standard, : = variant)
+-- Greek letters
 local greek_map = {
   [';a'] = '\\alpha',
   [';b'] = '\\beta',
@@ -250,6 +249,10 @@ local greek_map = {
 
 for trig, repl in pairs(greek_map) do
   autos[#autos + 1] = s({ trig = trig, wordTrig = false }, t(repl), { condition = in_math })
+end
+
+for _, snip in ipairs(manual) do
+  snip.hidden = true
 end
 
 return manual, autos

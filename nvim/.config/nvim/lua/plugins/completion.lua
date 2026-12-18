@@ -8,6 +8,8 @@ luasnip.setup {
   enable_autosnippets = true,
   store_selection_keys = '<Tab>',
   update_events = 'TextChanged,TextChangedI',
+  region_check_events = 'CursorMoved,InsertEnter',
+  delete_check_events = 'TextChanged,InsertLeave',
 }
 luasnip.filetype_extend('markdown', { 'tex' })
 require('luasnip.loaders.from_lua').lazy_load {
@@ -21,23 +23,22 @@ require('blink.cmp').setup {
     ['<C-n>'] = { 'show', 'select_next', 'fallback' },
     ['<C-p>'] = { 'show', 'select_prev', 'fallback' },
     ['<Tab>'] = {
-      function()
+      function(cmp)
         if luasnip.expand_or_locally_jumpable() then
-          luasnip.expand_or_jump()
+          cmp.hide()
+          vim.schedule(function() luasnip.expand_or_jump() end)
           return true
         end
       end,
-      'snippet_forward',
       'fallback',
     },
     ['<S-Tab>'] = {
       function()
         if luasnip.locally_jumpable(-1) then
-          luasnip.jump(-1)
+          vim.schedule(function() luasnip.jump(-1) end)
           return true
         end
       end,
-      'snippet_backward',
       'fallback',
     },
   },
@@ -49,6 +50,7 @@ require('blink.cmp').setup {
     default = { 'lsp', 'path', 'snippets', 'lazydev' },
     providers = {
       lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
+      snippets = { opts = { show_autosnippets = false } },
     },
   },
   snippets = { preset = 'luasnip' },
