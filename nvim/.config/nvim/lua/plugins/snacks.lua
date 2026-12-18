@@ -13,14 +13,13 @@ require('snacks').setup {
     win = {
       width = 0,
       backdrop = false,
-      wo = { number = false, relativenumber = false, signcolumn = 'no' },
     },
     on_open = function() if vim.env.TMUX then vim.system { 'tmux', 'set', '-g', 'status', 'off' } end end,
     on_close = function() if vim.env.TMUX then vim.system { 'tmux', 'set', '-g', 'status', 'on' } end end,
   },
   image = {
     enabled = true,
-    -- Exclude pdf so opening a .pdf delegates to Okular instead of snacks.image
+    -- Let Okular handle pdfs
     formats = { 'png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'tiff', 'heic', 'avif', 'mp4', 'mov', 'avi', 'mkv', 'webm', 'icns' },
     doc = {
       enabled = true,
@@ -32,7 +31,7 @@ require('snacks').setup {
     math = {
       enabled = true,
       latex = {
-        font_size = 'Large',
+        font_size = 'normalsize',
         packages = { 'amsmath', 'amssymb', 'amsfonts', 'amscd', 'mathtools' },
       },
     },

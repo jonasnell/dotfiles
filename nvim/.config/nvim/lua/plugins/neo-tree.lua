@@ -30,6 +30,23 @@ require('neo-tree').setup {
     filtered_items = {
       hide_dotfiles = false,
       hide_gitignored = true,
+      hide_by_name = { 'Bilder' },
+      hide_by_pattern = {
+        '*.aux',
+        '*.bbl',
+        '*.bcf',
+        '*.blg',
+        '*.fdb_latexmk',
+        '*.fls',
+        '*.log',
+        '*.nav',
+        '*.out',
+        '*.run.xml',
+        '*.snm',
+        '*.synctex.gz',
+        '*.toc',
+        '*.xdv',
+      },
       never_show = { '.git', '.DS_Store' },
     },
     window = {

@@ -1,25 +1,86 @@
--- Configure VimTeX before loading the plugin
 vim.g.vimtex_view_general_viewer = 'okular'
 vim.g.vimtex_view_general_options = '--unique file:@pdf\\#src:@line@tex'
-vim.g.vimtex_quickfix_mode = 0 -- Open quickfix manually via <leader>le instead of auto-popping
-vim.g.vimtex_syntax_conceal_disable = 0
+vim.g.vimtex_quickfix_mode = 0 -- Don't auto-open quickfix
+vim.g.vimtex_syntax_conceal = { sections = 1 }
+vim.g.vimtex_indent_lists = {}
 
 vim.pack.add { 'https://github.com/lervag/vimtex' }
 
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('user-latex', { clear = true }),
+  pattern = { 'tex', 'plaintex' },
+  callback = function(ev)
+    vim.b[ev.buf].snacks_image_attached = true -- Okular handles preview in .tex
+    vim.opt_local.spell = true
+    vim.opt_local.conceallevel = 2
+
+    -- Keep \item literal while keeping fancy (\dots, etc.) enabled
+    vim.schedule(function()
+      if not vim.api.nvim_buf_is_valid(ev.buf) then return end
+      vim.api.nvim_buf_call(ev.buf, function()
+        pcall(vim.api.nvim_command, 'syntax clear texCmdItem')
+        vim.cmd 'syntax match texCmdItem "\\%#=1\\\\item\\>" nextgroup=texItemLabel'
+      end)
+    end)
+
+    vim.keymap.set('n', '<leader>tr', function()
+      vim.wo.conceallevel = vim.wo.conceallevel == 0 and 2 or 0
+      vim.notify('LaTeX render: ' .. (vim.wo.conceallevel > 0 and 'ON' or 'OFF'))
+    end, { buf = ev.buf, desc = '[T]oggle [R]ender' })
+
+    -- Show $$ only while cursor is inside display math
+    local shown = false
+    vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
+      group = vim.api.nvim_create_augroup('user-latex-dd-' .. ev.buf, { clear = true }),
+      buf = ev.buf,
+      callback = function()
+        if vim.fn.exists '*vimtex#syntax#in' ~= 1 then return end
+        local inside = vim.fn['vimtex#syntax#in']('texMathZoneTD') == 1
+          or vim.fn['vimtex#syntax#in']('texMathDelimZoneTD') == 1
+        if inside == shown then return end
+        shown = inside
+        pcall(vim.api.nvim_command, 'syntax clear texMathZoneTD')
+        vim.cmd(
+          'syntax region texMathZoneTD matchgroup=texMathDelimZoneTD start="\\$\\$" end="\\$\\$" contains=@texClusterMath keepend'
+            .. (inside and '' or ' concealends')
+        )
+      end,
+    })
+  end,
+})
+
 local M = {}
 
---- Determine whether the cursor is in a math zone ('inline', 'display', or nil).
---- Uses VimTeX in .tex buffers and a lightweight scanner in Markdown buffers.
----@param offset? integer bytes before cursor to exclude (e.g. matched trigger length)
----@return 'inline'|'display'|nil
+-- [[ Math zone detection ]]
 function M.math_zone(offset)
   local ft = vim.bo.filetype
   if ft == 'tex' or ft == 'plaintex' then
-    if vim.fn.exists('*vimtex#syntax#in_mathzone') == 1 and vim.fn['vimtex#syntax#in_mathzone']() == 1 then
-      local is_display = vim.fn['vimtex#syntax#in']('texMathZoneTD') == 1
-        or vim.fn['vimtex#syntax#in']('texMathZoneLD') == 1
-        or vim.fn['vimtex#syntax#in']('texMathZoneEnv') == 1
-        or vim.fn['vimtex#syntax#in']('texMathZoneEnvStarred') == 1
+    if vim.fn.exists '*vimtex#syntax#in_mathzone' ~= 1 then return nil end
+    local lnum, col
+    if offset and offset > 0 then
+      local pos = vim.api.nvim_win_get_cursor(0)
+      lnum = pos[1]
+      local before = pos[2] - offset
+      if before <= 0 then
+        lnum = lnum - 1
+        while lnum >= 1 and vim.fn.getline(lnum):match '^%s*$' do
+          lnum = lnum - 1
+        end
+        if lnum < 1 then return nil end
+        before = #vim.fn.getline(lnum)
+      end
+      -- vimtex#syntax#stack subtracts 1 in insert mode
+      col = before + (vim.fn.mode() == 'i' and 1 or 0)
+    end
+    local in_mz = lnum and vim.fn['vimtex#syntax#in_mathzone'](lnum, col) or vim.fn['vimtex#syntax#in_mathzone']()
+    if in_mz == 1 then
+      local function in_syn(group)
+        return (lnum and vim.fn['vimtex#syntax#in'](group, lnum, col) or vim.fn['vimtex#syntax#in'](group)) == 1
+      end
+      local is_display = in_syn 'texMathZoneTD'
+        or in_syn 'texMathZoneLD'
+        or in_syn 'texMathZoneEnv'
+        or in_syn 'texMathZoneEnvStarred'
       return is_display and 'display' or 'inline'
     end
     return nil
@@ -119,7 +180,7 @@ function M.in_math(_, trigger) return M.math_zone(trigger and #trigger or 0) ~= 
 function M.in_display_math(_, trigger) return M.math_zone(trigger and #trigger or 0) == 'display' end
 function M.in_text(_, trigger) return M.math_zone(trigger and #trigger or 0) == nil end
 
--- Let LuaSnip handle `"`, `(`, `[`, `{` inside math mode so Tab jumps out cleanly
+-- Let LuaSnip handle brackets and quotes in math mode
 local ok_npairs, npairs = pcall(require, 'nvim-autopairs')
 if ok_npairs then
   local function not_in_math()
