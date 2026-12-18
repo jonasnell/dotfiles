@@ -33,3 +33,20 @@ if command -v starship &> /dev/null; then
     eval "$(starship init bash)"
 fi
 
+# fzf
+if command -v fzf &> /dev/null; then
+    if command -v fd &> /dev/null; then
+        export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+        export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+        export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+    fi
+    export FZF_DEFAULT_OPTS="--tmux center,75%,60% --reverse --border=rounded --color='bg+:#363537,fg:#f7f1ff,fg+:#f7f1ff,hl:#fce566,hl+:#fce566,pointer:#7bd88f,marker:#fd9353,prompt:#5ad4e6,spinner:#948ae3,info:#69676c,border:#7bd88f'"
+    if command -v bat &> /dev/null; then
+        export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
+    fi
+    export FZF_ALT_C_OPTS="--preview 'ls -Ah --color=always {}'"
+    eval "$(fzf --bash)"
+    bind -m vi-command '"\C-f": "\C-z\ec\C-z"'
+    bind -m vi-insert '"\C-f": "\C-z\ec\C-z"'
+fi
+
