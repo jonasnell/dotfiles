@@ -11,7 +11,7 @@ ALL_PACKAGES=(
     kitty
     nvim
     obsidian
-    plasma
+    scripts
     starship
     tmux
     vicinae
