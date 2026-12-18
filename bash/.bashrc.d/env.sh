@@ -5,15 +5,17 @@ if command -v tmux &> /dev/null && [ -t 1 ] && [ -n "$PS1" ] && [[ ! "$TERM" =~ 
     exec tmux new-session -A -s home -c "$HOME"
 fi
 
-# Set nvim as default text editor
+# Set nvim as default editor and man pager
 export EDITOR=/usr/bin/nvim
+export VISUAL="$EDITOR"
+export MANPAGER='nvim +Man!'
 
 # Improve history
 HISTTIMEFORMAT="%F %T  "
 HISTSIZE=-1
 HISTFILESIZE=-1
-export HISTCONTROL=ignoredups
-shopt -s histappend cmdhist
+export HISTCONTROL=ignoredups:erasedups
+shopt -s histappend cmdhist cdspell globstar
 PROMPT_COMMAND="history -a; ${PROMPT_COMMAND:-}"
 trap 'history -a; trap - HUP; kill -HUP $$' HUP
 trap 'history -a; trap - TERM; kill -TERM $$' TERM
@@ -26,7 +28,7 @@ export STARSHIP_CONFIG="$HOME/.config/starship/starship.toml"
 stty -ixon
 
 # source Cargo (Rust)
-source "$HOME/.cargo/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
 # Starship prompt
 if command -v starship &> /dev/null; then

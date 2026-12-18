@@ -4,6 +4,7 @@ set input-meta on
 set convert-meta off
 set output-meta on
 set mark-symlinked-directories on
+set colored-stats on
 
 # use vi-mode for readline
 set editing-mode vi
@@ -19,9 +20,15 @@ set keyseq-timeout 0
 set keymap vi-insert
 "\C-l": clear-screen
 "\e[127;5u": vi-unix-word-rubout
+"\e[A": history-search-backward
+"\e[B": history-search-forward
 
 # add vi cmd-mode bindings
 set keymap vi-command
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"k": history-search-backward
+"j": history-search-forward
 "diw": "lbde"
 "ciw": "lbce"
 "yiw": "lbye"

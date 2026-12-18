@@ -11,6 +11,9 @@ if ! [[ "$PATH" =~ "$HOME/.local/bin:$HOME/bin:" ]]; then
 fi
 export PATH
 
+# Exit early for non-interactive shells
+[[ $- != *i* ]] && return
+
 # Modular loading of settings
 if [ -d ~/.bashrc.d ]; then
     for rc in ~/.bashrc.d/*; do

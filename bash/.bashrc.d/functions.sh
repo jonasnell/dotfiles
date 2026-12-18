@@ -5,6 +5,35 @@ mkcd() {
     mkdir -p "$1" && cd "$1"
 }
 
+# Extract archives and print the underlying command
+extract() {
+    if [[ $# -eq 0 ]]; then
+        printf 'Usage: extract <archive>...\n' >&2
+        return 1
+    fi
+    local f cmd=()
+    for f in "$@"; do
+        if [[ ! -f "$f" ]]; then
+            printf 'Not a file: %s\n' "$f" >&2
+            return 1
+        fi
+        case "$f" in
+            *.tar|*.tar.*|*.tgz|*.tbz2|*.txz|*.tzst) cmd=(tar -xf "$f") ;;
+            *.zip)  cmd=(unzip "$f") ;;
+            *.7z|*.rar) cmd=(7z x "$f") ;;
+            *.gz)   cmd=(gunzip -k "$f") ;;
+            *.bz2)  cmd=(bunzip2 -k "$f") ;;
+            *.xz)   cmd=(unxz -k "$f") ;;
+            *.zst)  cmd=(zstd -d "$f") ;;
+            *)      printf 'Unsupported archive: %s\n' "$f" >&2; return 1 ;;
+        esac
+        printf -- '-> %q' "${cmd[0]}"
+        printf ' %q' "${cmd[@]:1}"
+        printf '\n'
+        "${cmd[@]}" || return $?
+    done
+}
+
 # Symlink a directory into ~/Projects for tmux-sessionizer
 pin() {
     local target="${2:-$PWD}"
