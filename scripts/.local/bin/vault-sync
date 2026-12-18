@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VAULT="${VAULT_DIR:-$HOME/Vault}"
+LOCK="$VAULT/.git/vault-sync.lock"
+ACTION="${1:-sync}"
+
+[ -d "$VAULT/.git" ] || exit 0
+
+exec 9>"$LOCK"
+flock -w 30 9 || exit 0
+
+cd "$VAULT"
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=10}"
+
+case "$ACTION" in
+  pull)
+    git pull --rebase --autostash --quiet
+    ;;
+  sync)
+    if [ -n "$(git status --porcelain)" ]; then
+      git add -A
+      if ! git diff --cached --quiet; then
+        count=$(git diff --cached --name-only | wc -l | tr -d ' ')
+        host=$(hostname -s 2>/dev/null || hostname)
+        msg="vault backup (${host}): $(date '+%Y-%m-%d %H:%M:%S') (${count} files)"
+        git commit -q -m "$msg"
+      fi
+    fi
+
+    git pull --rebase --autostash --quiet
+
+    ahead=$(git rev-list --count '@{u}..HEAD' 2>/dev/null || echo 0)
+    if [ "$ahead" -gt 0 ]; then
+      git push --quiet
+    fi
+    ;;
+  *)
+    echo "Usage: $(basename "$0") [sync|pull]" >&2
+    exit 1
+    ;;
+esac

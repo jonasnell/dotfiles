@@ -10,7 +10,7 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 - **kitty** - Kitty terminal config
 - **nvim** – Neovim setup
 - **obsidian** - Obsidian settings, plugins and snippets
-- **scripts** - Helper scripts (`plasma-layout`, `tmux-sessionizer`)
+- **scripts** - Helper scripts (`plasma-layout`, `tmux-sessionizer`, `vault-sync`)
 - **starship** – Starship prompt config
 - **tmux** – Terminal multiplexer config
 - **vicinae** – Launcher settings, scripts and themes
