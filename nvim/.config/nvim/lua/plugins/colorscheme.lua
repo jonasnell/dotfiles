@@ -34,6 +34,11 @@ require('monokai-pro').setup {
     return {
       NormalFloat = { bg = c.editor.background, fg = c.editor.foreground },
       FloatBorder = { bg = c.editor.background, fg = c.editorSuggestWidget.foreground },
+      Conceal = { fg = c.editor.foreground },
+      SpellBad = { fg = 'NONE', undercurl = true, sp = c.base.red },
+      SpellCap = { fg = 'NONE', undercurl = true, sp = c.base.yellow },
+      SpellRare = { fg = 'NONE', undercurl = true, sp = c.base.cyan },
+      SpellLocal = { fg = 'NONE', undercurl = true, sp = c.base.cyan },
     }
   end,
 }

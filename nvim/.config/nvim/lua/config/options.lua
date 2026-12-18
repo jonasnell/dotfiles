@@ -42,6 +42,12 @@ vim.o.confirm = true
 vim.o.updatetime = 250
 vim.o.timeoutlen = 300
 
+-- [[ Spell checking ]]
+vim.opt.spelllang = { 'en_us', 'de_de' }
+vim.opt.spelloptions = 'camel'
+vim.o.spellcapcheck = ''
+vim.o.spellfile = vim.fn.stdpath 'data' .. '/site/spell/user.utf-8.add'
+
 -- [[ Diagnostics ]]
 vim.diagnostic.config {
   update_in_insert = false,
