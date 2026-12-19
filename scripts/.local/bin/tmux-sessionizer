@@ -42,6 +42,7 @@ else
     for d in "$HOME/Projects"/*/; do printf '%s\n' "${d%/}"; done
   } | sed "s|^$HOME|~|" | awk '!seen[$0]++' \
     | fzf --reverse --prompt='project > ' --border=none \
+          --bind 'start:execute-silent(printf "\033[5 q" > /dev/tty)' \
           --color='bg+:#363537,fg:#f7f1ff,fg+:#f7f1ff,hl:#fce566,hl+:#fce566,pointer:#7bd88f,prompt:#5ad4e6,info:#69676c')" || exit 0
 fi
 
