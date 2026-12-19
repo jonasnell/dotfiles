@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROG="${0##*/}"
+REMOTE="${BACKUP_REMOTE:-gdrive:Backups}"
+
+usage() {
+  cat <<EOF
+Usage: $PROG <dir> [rclone-flags...]
+
+Syncs <dir> to $REMOTE/<folder-name>.
+Extra flags (e.g. --dry-run, --exclude) are passed to rclone sync.
+EOF
+}
+
+case "${1:-}" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+  "")
+    usage >&2
+    exit 1
+    ;;
+esac
+
+TARGET="$1"
+shift
+
+if [[ ! -d "$TARGET" ]]; then
+  echo "Not a directory: $TARGET" >&2
+  exit 1
+fi
+
+SRC="$(realpath "$TARGET")"
+NAME="$(basename "$SRC")"
+
+if [[ -z "$NAME" || "$NAME" == "/" ]]; then
+  echo "Refusing to sync root directory" >&2
+  exit 1
+fi
+
+DEST="$REMOTE/$NAME"
+echo "Syncing $SRC -> $DEST"
+exec rclone sync -P "$SRC" "$DEST" "$@"
