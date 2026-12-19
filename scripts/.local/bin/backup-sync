@@ -6,11 +6,81 @@ REMOTE="${BACKUP_REMOTE:-gdrive:Backups}"
 
 usage() {
   cat <<EOF
-Usage: $PROG <dir> [rclone-flags...]
+Usage: $PROG <shortcut|dir> [rclone-flags...]
 
-Syncs <dir> to $REMOTE/<folder-name>.
+Shortcuts:
+  kde             Sync KDE Plasma settings and custom assets ($REMOTE/kde)
+  plasma-layouts  Sync ~/.local/share/plasma-layouts ($REMOTE/plasma-layouts)
+  wallpapers      Sync ~/Pictures/Wallpapers ($REMOTE/Wallpapers)
+  fonts           Sync ~/.local/share/fonts ($REMOTE/fonts)
+  all             Run kde, plasma-layouts, and wallpapers
+
+Or pass any directory path to sync it to $REMOTE/<folder-name>.
 Extra flags (e.g. --dry-run, --exclude) are passed to rclone sync.
 EOF
+}
+
+kde_filter() {
+  cat <<'EOF'
+# Core Plasma & KWin
++ /.config/kdeglobals
++ /.config/plasma-localerc
++ /.config/mimeapps.list
++ /.config/kwinrc
++ /.config/kglobalshortcutsrc
++ /.config/kscreenlockerrc
++ /.config/kdynamicwallpaperrc
++ /.config/powerdevilrc
++ /.config/kcminputrc
++ /.config/krunnerrc
++ /.config/klipperrc
++ /.config/plasmanotifyrc
++ /.config/kiorc
++ /.config/ktrashrc
++ /.config/plasmashellrc
++ /.config/plasma-org.kde.plasma.desktop-appletsrc
+
+# Default KDE apps
++ /.config/dolphinrc
++ /.config/spectaclerc
++ /.config/okularpartrc
++ /.local/share/user-places.xbel
++ /.local/share/dolphin/view_properties/**
+
+# Custom Plasma assets & local shortcuts
++ /.local/share/color-schemes/**
++ /.local/share/kwin/effects/**
++ /.local/share/plasma/plasmoids/**
++ /.local/share/plasma-layouts/**
++ /.local/share/applications/net.local.*.desktop
++ /.local/bin/date-to-clipboard.sh
+
+- **
+EOF
+}
+
+sync_dir() {
+  local target="$1"
+  shift
+  if [[ ! -d "$target" ]]; then
+    echo "Not a directory: $target" >&2
+    exit 1
+  fi
+  local src name dest
+  src="$(realpath "$target")"
+  name="$(basename "$src")"
+  if [[ -z "$name" || "$name" == "/" ]]; then
+    echo "Refusing to sync root directory" >&2
+    exit 1
+  fi
+  dest="$REMOTE/$name"
+  echo "Syncing $src -> $dest"
+  rclone sync -P "$src" "$dest" "$@"
+}
+
+sync_kde() {
+  echo "Syncing KDE settings -> $REMOTE/kde"
+  rclone sync -P --filter-from <(kde_filter) "$HOME" "$REMOTE/kde" "$@"
 }
 
 case "${1:-}" in
@@ -27,19 +97,25 @@ esac
 TARGET="$1"
 shift
 
-if [[ ! -d "$TARGET" ]]; then
-  echo "Not a directory: $TARGET" >&2
-  exit 1
-fi
-
-SRC="$(realpath "$TARGET")"
-NAME="$(basename "$SRC")"
-
-if [[ -z "$NAME" || "$NAME" == "/" ]]; then
-  echo "Refusing to sync root directory" >&2
-  exit 1
-fi
-
-DEST="$REMOTE/$NAME"
-echo "Syncing $SRC -> $DEST"
-exec rclone sync -P "$SRC" "$DEST" "$@"
+case "$TARGET" in
+  kde)
+    sync_kde "$@"
+    ;;
+  plasma-layouts)
+    sync_dir "$HOME/.local/share/plasma-layouts" "$@"
+    ;;
+  wallpapers|Wallpapers)
+    sync_dir "$HOME/Pictures/Wallpapers" "$@"
+    ;;
+  fonts)
+    sync_dir "$HOME/.local/share/fonts" "$@"
+    ;;
+  all)
+    sync_kde "$@"
+    sync_dir "$HOME/.local/share/plasma-layouts" "$@"
+    sync_dir "$HOME/Pictures/Wallpapers" "$@"
+    ;;
+  *)
+    sync_dir "$TARGET" "$@"
+    ;;
+esac
