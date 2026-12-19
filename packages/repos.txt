@@ -1,0 +1,11 @@
+brave-browser-beta
+code
+copr:copr.fedorainfracloud.org:alternateved:keyd
+copr:copr.fedorainfracloud.org:atim:starship
+copr:copr.fedorainfracloud.org:quadratech188:vicinae
+copr:copr.fedorainfracloud.org:wezfurlong:wezterm-nightly
+openai-chatgpt
+rpmfusion-free
+rpmfusion-free-updates
+rpmfusion-nonfree
+rpmfusion-nonfree-updates

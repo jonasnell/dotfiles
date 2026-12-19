@@ -1,0 +1,7 @@
+app.zen_browser.zen
+com.bitwarden.desktop
+com.github.tchx84.Flatseal
+com.rtosta.zapzap
+com.spotify.Client
+io.github.giantpinkrobots.flatsweep
+md.obsidian.Obsidian
