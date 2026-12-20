@@ -11,7 +11,8 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 - **nvim** – Neovim setup
 - **obsidian** - Obsidian settings, plugins and snippets
 - **packages** - Lists of manually installed DNF packages, extra repos, and Flatpak apps (updated via `pkg-dump`)
-- **scripts** - Helper scripts (`backup-sync`, `pkg-dump`, `plasma-layout`, `tmux-sessionizer`, `vault-sync`)
+- **restic** - Daily encrypted backup configuration and systemd user timer (Google Drive via `rclone`)
+- **scripts** - Helper scripts (`pkg-dump`, `plasma-layout`, `restic-backup`, `tmux-sessionizer`, `vault-sync`)
 - **starship** – Starship prompt config
 - **tmux** – Terminal multiplexer config
 - **vicinae** – Launcher settings, scripts and themes

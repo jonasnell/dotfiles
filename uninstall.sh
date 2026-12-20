@@ -10,6 +10,7 @@ ALL_PACKAGES=(
     kitty
     nvim
     obsidian
+    restic
     scripts
     starship
     tmux

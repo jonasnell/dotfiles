@@ -1,0 +1,48 @@
+# Personal folders
+Uni
+JGU
+Documents
+Vault
+Pictures
+Projects
+dotfiles
+.ssh
+.gnupg
+.config/rclone/rclone.conf
+
+# Core Plasma & KWin
+.config/kdeglobals
+.config/plasma-localerc
+.config/mimeapps.list
+.config/kwinrc
+.config/kglobalshortcutsrc
+.config/kscreenlockerrc
+.config/kdynamicwallpaperrc
+.config/powerdevilrc
+.config/kcminputrc
+.config/krunnerrc
+.config/klipperrc
+.config/plasmanotifyrc
+.config/kiorc
+.config/ktrashrc
+.config/plasmashellrc
+.config/plasma-org.kde.plasma.desktop-appletsrc
+
+# Default KDE apps
+.config/dolphinrc
+.config/spectaclerc
+.config/okularpartrc
+.local/share/user-places.xbel
+.local/share/dolphin/view_properties
+
+# Custom Plasma assets, fonts & local shortcuts
+.config/plasma-workspace/env
+.local/lib64
+.local/src
+.local/share/color-schemes
+.local/share/kwin/effects
+.local/share/plasma/plasmoids
+.local/share/plasma-layouts
+.local/share/fonts
+.local/share/applications/net.local.*.desktop
+.local/bin/date-to-clipboard.sh

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export RESTIC_REPOSITORY="${RESTIC_REPOSITORY:-rclone:gdrive:Backups/fedora-restic}"
+export RESTIC_PASSWORD_FILE="${RESTIC_PASSWORD_FILE:-$HOME/.config/restic/password}"
+INCLUDES_FILE="${RESTIC_INCLUDES_FILE:-$HOME/.config/restic/includes.txt}"
+EXCLUDES_FILE="${RESTIC_EXCLUDES_FILE:-$HOME/.config/restic/excludes.txt}"
+LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/restic-backup.lock"
+
+if [[ ! -f "$RESTIC_PASSWORD_FILE" ]]; then
+  echo "Missing password file: $RESTIC_PASSWORD_FILE" >&2
+  exit 1
+fi
+
+if [[ ! -f "$INCLUDES_FILE" ]]; then
+  echo "Missing includes file: $INCLUDES_FILE" >&2
+  exit 1
+fi
+
+exec 9>"$LOCK_FILE"
+flock -n 9 || { echo "Another restic-backup is already running" >&2; exit 0; }
+
+PATHS=()
+while IFS= read -r line; do
+  [[ -z "$line" || "$line" == \#* ]] && continue
+  while IFS= read -r match; do
+    PATHS+=("$match")
+  done < <(compgen -G "$HOME/$line" || true)
+done < "$INCLUDES_FILE"
+
+if [[ ${#PATHS[@]} -eq 0 ]]; then
+  echo "No backup paths matched in $INCLUDES_FILE" >&2
+  exit 1
+fi
+
+DRY_RUN=false
+for arg in "$@"; do
+  if [[ "$arg" == "--dry-run" || "$arg" == "-n" ]]; then
+    DRY_RUN=true
+  fi
+done
+
+restic backup \
+  --pack-size 64 \
+  --exclude-file "$EXCLUDES_FILE" \
+  --exclude-caches \
+  "$@" \
+  "${PATHS[@]}"
+
+if [[ "$DRY_RUN" == false ]]; then
+  restic forget \
+    --keep-daily 14 \
+    --keep-weekly 8 \
+    --keep-monthly 12 \
+    --prune \
+    --max-unused 10%
+fi
