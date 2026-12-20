@@ -15,6 +15,7 @@ dotfiles
 .config/plasma-localerc
 .config/mimeapps.list
 .config/kwinrc
+.config/kwinrulesrc
 .config/kglobalshortcutsrc
 .config/kscreenlockerrc
 .config/kdynamicwallpaperrc
@@ -27,6 +28,7 @@ dotfiles
 .config/ktrashrc
 .config/plasmashellrc
 .config/plasma-org.kde.plasma.desktop-appletsrc
+.config/konveyor
 
 # Default KDE apps
 .config/dolphinrc
@@ -45,4 +47,5 @@ dotfiles
 .local/share/plasma-layouts
 .local/share/fonts
 .local/share/applications/net.local.*.desktop
+.local/share/applications/app.zen_browser.zen.desktop
 .local/bin/date-to-clipboard.sh
