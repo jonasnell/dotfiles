@@ -42,11 +42,12 @@
       "system_info": false
    },
    "launcher_window": {
+      "rounding": 6,
       "opacity": 0.9,
       "client_side_decorations": {
          "enabled": true,
          "rounding": 10,
-         "border_width": 1,
+         "border_width": 2,
          "shadow_size": 12
       },
       "size": {

@@ -13,6 +13,9 @@ border = "#363537"
 accent = "#fce566"
 accent_foreground = "#262626"
 
+[colors.main_window]
+border = "#5ad4e6"
+
 [colors.accents]
 red = "#fc618d"
 orange = "#fd9353"
