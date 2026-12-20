@@ -38,6 +38,7 @@ python3-devel
 python3-pip
 rclone
 remove-retired-packages
+restic
 rpi-imager
 rpmconf
 rpmfusion-free-appstream-data
