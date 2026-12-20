@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+gdbus call --session \
+  --dest org.kde.plasmashell \
+  --object-path /PlasmaShell \
+  --method org.kde.PlasmaShell.evaluateScript '
+for (const p of panels()) {
+  if (p.location === "top") {
+    p.hiding = (p.hiding === "autohide") ? "none" : "autohide";
+  }
+}
+' >/dev/null
