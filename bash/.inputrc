@@ -17,11 +17,17 @@ set emacs-mode-string "\1\e[5 q\2"
 set keyseq-timeout 0
 
 # add vi ins-mode bindings
+set bind-tty-special-chars off
 set keymap vi-insert
 "\C-l": clear-screen
-"\e[127;5u": vi-unix-word-rubout
 "\e[A": history-search-backward
 "\e[B": history-search-forward
+# workaround to fix vi-unix-word-rubout (C-w) inside ""
+"\e[9991~": set-mark
+"\e[9992~": vi-backward-word
+"\e[9993~": kill-region
+"\C-w": "\e[9991~\e[9992~\e[9993~"
+"\e[127;5u": "\e[9991~\e[9992~\e[9993~"
 
 # add vi cmd-mode bindings
 set keymap vi-command
