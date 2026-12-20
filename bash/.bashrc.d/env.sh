@@ -2,7 +2,9 @@
 
 # Auto-start tmux and close terminal on detach/exit
 if command -v tmux &> /dev/null && [ -t 1 ] && [ -n "$PS1" ] && [[ ! "$TERM" =~ screen ]] && [[ ! "$TERM" =~ tmux ]] && [ -z "$TMUX" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
-    exec tmux new-session -c "$HOME"
+    n=0
+    while tmux has-session -t "=$n" 2>/dev/null; do ((++n)); done
+    exec tmux new-session -s "$n" -c "$HOME"
 fi
 
 # Set nvim as default editor and man pager
