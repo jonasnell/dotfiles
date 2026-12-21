@@ -16,6 +16,8 @@ require('luasnip.loaders.from_lua').lazy_load {
   paths = vim.fn.stdpath 'config' .. '/lua/snippets',
 }
 
+local prose_filetypes = { markdown = true, tex = true, plaintex = true, text = true }
+
 require('blink.cmp').setup {
   keymap = {
     preset = 'enter',
@@ -44,6 +46,7 @@ require('blink.cmp').setup {
   },
   appearance = { nerd_font_variant = 'mono' },
   completion = {
+    ghost_text = { enabled = true, show_without_menu = false },
     documentation = { auto_show = true, auto_show_delay_ms = 200 },
   },
   sources = {
@@ -57,3 +60,10 @@ require('blink.cmp').setup {
   fuzzy = { implementation = 'prefer_rust_with_warning' },
   signature = { enabled = true },
 }
+
+vim.api.nvim_create_autocmd('InsertEnter', {
+  group = vim.api.nvim_create_augroup('blink-prose-docs', { clear = true }),
+  callback = function()
+    require('blink.cmp.config').completion.documentation.auto_show = not prose_filetypes[vim.bo.filetype]
+  end,
+})

@@ -9,7 +9,6 @@ local fmt = require('luasnip.extras.fmt').fmt
 local in_text = require('plugins.latex').in_text
 
 return {
-  s({ trig = 'wsk', wordTrig = true, priority = 1500 }, t 'Wahrscheinlichkeit', { condition = in_text }),
   s(
     { trig = '^(?:(#{1,6})|([1-6])#)(\\S*)[ \\t]*', trigEngine = 'ecma', wordTrig = false, hidden = true },
     d(1, function(_, snip)
@@ -22,6 +21,4 @@ return {
     end),
     { condition = in_text }
   ),
-  s('code', fmt('```{}\n{}\n```{}', { i(1), i(2), i(0) }), { condition = in_text }),
-  s('link', fmt('[{}]({}){}', { i(1, 'text'), i(2, 'url'), i(0) }), { condition = in_text }),
 }
