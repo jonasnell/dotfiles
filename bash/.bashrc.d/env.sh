@@ -54,3 +54,15 @@ if command -v fzf &> /dev/null; then
     bind -m vi-insert '"\C-f": "\C-z\ec\C-z"'
 fi
 
+# Minimal system summary on new terminal or tmux window/session
+if [ -t 1 ] && [ -n "${PS1:-}" ] && [ -z "${NVIM:-}" ] && [ "${TERM_PROGRAM:-}" != "vscode" ] \
+    && command -v fastfetch &> /dev/null && [ -f "$HOME/.config/fastfetch/minimal.jsonc" ]; then
+    if [ -n "${TMUX:-}" ]; then
+        if [ "$(tmux display-message -t "$TMUX_PANE" -p '#{window_panes}:#{pane_pid}' 2>/dev/null)" = "1:$$" ]; then
+            fastfetch -c "$HOME/.config/fastfetch/minimal.jsonc"
+        fi
+    elif [ "${SHLVL:-0}" -eq 1 ]; then
+        fastfetch -c "$HOME/.config/fastfetch/minimal.jsonc"
+    fi
+fi
+

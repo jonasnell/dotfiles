@@ -27,6 +27,9 @@
     "duration": {
       "abbreviation": true,
       "spaceBeforeUnit": "never"
+    },
+    "freq": {
+      "spaceBeforeUnit": "never"
     }
   },
   "modules": [
