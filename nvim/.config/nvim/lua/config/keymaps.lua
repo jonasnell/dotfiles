@@ -110,6 +110,11 @@ vim.keymap.set('n', '<leader>td', function()
   vim.notify('Diagnostics: ' .. (enabled and 'ON' or 'OFF'))
 end, { desc = '[T]oggle [D]iagnostics' })
 
+vim.keymap.set('n', '<leader>to', function()
+  vim.o.scrolloff = vim.o.scrolloff == 0 and 4 or 0
+  vim.notify('Scrolloff: ' .. vim.o.scrolloff)
+end, { desc = '[T]oggle scroll[O]ff' })
+
 -- [[ Diagnostics & Terminal ]]
 vim.keymap.set('n', '<leader>cd', function() vim.diagnostic.open_float() end, { desc = '[C]ode [D]iagnostic float' })
 vim.keymap.set('n', 'gl', function() vim.diagnostic.open_float() end, { desc = '[G]lance [L]ine diagnostic' })
