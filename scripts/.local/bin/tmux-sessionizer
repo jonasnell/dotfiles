@@ -33,23 +33,50 @@ restore_session() {
   return 1
 }
 
+case "${1:-}" in
+  --list)
+    current=""
+    [[ -n "${TMUX:-}" ]] && current="$(tmux display-message -p '#S')"
+    {
+      tmux list-sessions -F '#{session_name}' 2>/dev/null | while IFS= read -r s; do
+        if [[ "$s" == "$current" ]]; then
+          printf '\033[38;2;123;216;143m[tmux] %s *\033[0m\n' "$s"
+        else
+          printf '[tmux] %s\n' "$s"
+        fi
+      done || true
+      printf '%s\n' "$HOME/dotfiles" "$HOME/Vault"
+      for d in "$HOME/Projects"/*/; do printf '%s\n' "${d%/}"; done
+    } | sed "s|^$HOME|~|" | awk '!seen[$0]++'
+    exit 0
+    ;;
+  --kill)
+    [[ "${2:-}" == "[tmux] "* ]] || exit 0
+    name="${2#\[tmux\] }"
+    name="${name% \*}"
+    [[ -n "${TMUX:-}" && "$name" == "$(tmux display-message -p '#S')" ]] && exit 0
+    tmux kill-session -t "=$name" 2>/dev/null || true
+    exit 0
+    ;;
+esac
+
 if [[ $# -eq 1 ]]; then
   selected="$1"
 else
-  selected="$({
-    tmux list-sessions -F '[tmux] #{session_name}' 2>/dev/null || true
-    printf '%s\n' "$HOME/dotfiles" "$HOME/Vault"
-    for d in "$HOME/Projects"/*/; do printf '%s\n' "${d%/}"; done
-  } | sed "s|^$HOME|~|" | awk '!seen[$0]++' \
-    | fzf --reverse --prompt='project > ' --border=none \
+  printf -v self '%q' "$0"
+  selected="$("$0" --list \
+    | fzf --ansi --reverse --prompt='project > ' --border=none \
+          --footer='ctrl-x: kill inactive session' \
           --bind 'start:execute-silent(printf "\033[5 q" > /dev/tty)' \
-          --color='bg+:#363537,fg:#f7f1ff,fg+:#f7f1ff,hl:#fce566,hl+:#fce566,pointer:#7bd88f,prompt:#5ad4e6,info:#69676c')" || exit 0
+          --bind "ctrl-x:execute-silent($self --kill {})+reload($self --list)" \
+          --color='bg+:#363537,fg:#f7f1ff,fg+:#f7f1ff,hl:#fce566,hl+:#fce566,pointer:#7bd88f,prompt:#5ad4e6,info:#69676c,footer:#69676c')" || exit 0
 fi
 
 [[ -z "$selected" ]] && exit 0
 
 if [[ "$selected" == "[tmux] "* ]]; then
   selected_name="${selected#\[tmux\] }"
+  selected_name="${selected_name% \*}"
 else
   selected="${selected/#\~/$HOME}"
   [[ -d "$selected" ]] || exit 1
