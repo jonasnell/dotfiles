@@ -28,7 +28,6 @@ dotfiles
 .config/ktrashrc
 .config/plasmashellrc
 .config/plasma-org.kde.plasma.desktop-appletsrc
-.config/konveyor
 
 # Default KDE apps
 .config/dolphinrc

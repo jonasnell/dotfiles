@@ -8,6 +8,7 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 - **fastfetch** - Fastfetch system info config
 - **keyd** – System-wide key remapping and libinput quirk (installed via `./install.sh keyd`)
 - **kitty** - Kitty terminal config
+- konveyor - Konveyor KDE Plasma scrolling window manager (KWin effect)
 - **nvim** – Neovim setup
 - **obsidian** - Obsidian settings, plugins and snippets
 - **packages** - Lists of manually installed DNF packages, extra repos, and Flatpak apps (updated via `pkg-dump`)

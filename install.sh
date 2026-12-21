@@ -9,6 +9,7 @@ ALL_PACKAGES=(
     bash
     fastfetch
     kitty
+    konveyor
     nvim
     obsidian
     restic
