@@ -62,7 +62,9 @@ local function paste_image_or_text()
   local note_name = vim.fn.expand '%:t:r'
   if note_name == '' then note_name = 'image' end
 
-  local img_dir = note_dir .. '/Bilder'
+  local is_tex = vim.bo.filetype == 'tex' or vim.bo.filetype == 'plaintex'
+  local subdir = is_tex and 'figures' or 'Bilder'
+  local img_dir = note_dir .. '/' .. subdir
   vim.fn.mkdir(img_dir, 'p')
 
   local sec, usec = vim.uv.gettimeofday()
@@ -87,6 +89,18 @@ local function paste_image_or_text()
     return fallback()
   end
 
+  if is_tex then
+    local fig = {
+      '\\begin{figure}[htbp]',
+      '  \\centering',
+      ('  \\includegraphics[width=0.8\\textwidth]{./%s/%s}'):format(subdir, fname),
+      '  \\caption{}',
+      '\\end{figure}',
+    }
+    vim.api.nvim_put(fig, 'l', true, true)
+    return
+  end
+
   local dims = ''
   if vim.fn.executable 'identify' == 1 then
     local id = vim.system({ 'identify', '-format', '%wx%h', fpath }, { text = true }):wait()
@@ -97,6 +111,14 @@ local function paste_image_or_text()
   local alt = dims ~= '' and ('|' .. dims) or ''
   local link = string.format('![%s](./Bilder/%s)', alt, encoded)
   vim.api.nvim_put({ link }, 'c', true, true)
+end
+
+local function toggle_checkbox()
+  local line = vim.api.nvim_get_current_line()
+  local updated, n = line:gsub('^(%s*>?%s*[-*+]%s+)%[%s%]', '%1[x]', 1)
+  if n == 0 then updated, n = line:gsub('^(%s*>?%s*[-*+]%s+)%[[xX]%]', '%1[ ]', 1) end
+  if n == 0 then updated, n = line:gsub('^(%s*>?%s*[-*+]%s+)', '%1[ ] ', 1) end
+  if n > 0 then vim.api.nvim_set_current_line(updated) end
 end
 
 -- [[ Lists & quotes ]]
@@ -185,6 +207,8 @@ vim.api.nvim_create_autocmd('FileType', {
       vim.wo.conceallevel = enable and 2 or 0
       vim.notify('Markdown render: ' .. (enable and 'ON' or 'OFF'))
     end, { buf = ev.buf, desc = '[T]oggle [R]ender' })
+
+    vim.keymap.set('n', '<leader>tc', toggle_checkbox, { buf = ev.buf, desc = '[T]oggle [C]heckbox' })
 
     vim.keymap.set('n', '<leader>p', paste_image_or_text, {
       buf = ev.buf,
@@ -388,3 +412,5 @@ vim.api.nvim_create_user_command('VaultSync', function()
   vault_dirty = false
   run_vault_sync('sync', false, function() vim.notify 'Vault synced' end)
 end, { desc = 'Commit, pull, and push ~/Vault' })
+
+return { paste_image_or_text = paste_image_or_text }

@@ -6,12 +6,30 @@ local i = ls.insert_node
 local f = ls.function_node
 local d = ls.dynamic_node
 local rep = require('luasnip.extras').rep
+local events = require('luasnip.util.events')
 local fmta = require('luasnip.extras.fmt').fmta
 
 local latex = require('plugins.latex')
 local in_math = latex.in_math
 local in_display = latex.in_display_math
 local in_text = latex.in_text
+
+local function is_tex_buf()
+  local ft = vim.bo.filetype
+  return ft == 'tex' or ft == 'plaintex'
+end
+
+local function in_tex_text() return is_tex_buf() and in_text() end
+
+local show_blink = {
+  [1] = {
+    [events.enter] = function()
+      if not is_tex_buf() then return end
+      local ok, blink = pcall(require, 'blink.cmp')
+      if ok then blink.show { providers = { 'lsp' } } end
+    end,
+  },
+}
 
 local GREEK = table.concat({
   'alpha', 'beta', 'gamma', 'Gamma', 'delta', 'Delta', 'varepsilon', 'epsilon',
@@ -74,8 +92,13 @@ local manual = {
   s(
     { trig = 'beg', wordTrig = true },
     fmta('\\begin{<>}\n<>\n\\end{<>}', { i(1), i(0), rep(1) }),
-    { condition = in_math }
+    { condition = in_math, callbacks = show_blink }
   ),
+
+  -- References & citations
+  s({ trig = 'ref', wordTrig = true }, fmta('\\ref{<>}<>', { i(1), i(0) }), { condition = in_tex_text, callbacks = show_blink }),
+  s({ trig = 'eqref', wordTrig = true }, fmta('\\eqref{<>}<>', { i(1), i(0) }), { condition = in_tex_text, callbacks = show_blink }),
+  s({ trig = 'cite', wordTrig = true }, fmta('\\cite{<>}<>', { i(1), i(0) }), { condition = in_tex_text, callbacks = show_blink }),
 
   -- Common math constructs
   s({ trig = 'sum', wordTrig = true }, fmta('\\sum_{<>=<>}^{<>} <>', { i(1, 'i'), i(2, '1'), i(3, 'n'), i(0) }), { condition = in_math }),
@@ -181,7 +204,7 @@ local autos = {
   s({ trig = '$$', wordTrig = false, priority = 1500 }, fmta('$$\n<>\n$', { i(0) }), { condition = in_empty_inline_for_display }),
 
   -- Fractions
-  s({ trig = '//', wordTrig = false, priority = 1500 }, fmta('\\frac{<>}{<>}<>', { i(1), i(2), i(0) }), { condition = in_math }),
+  s({ trig = '//', wordTrig = false, priority = 1500 }, fmta('\\frac{<>}{<>}<>', { d(1, visual_or_insert), i(2), i(0) }), { condition = in_math }),
   s(
     { trig = '((\\d*\\\\?[A-Za-z]+|\\d+)(?:[\\^_](?:\\{[^{}]+\\}|[A-Za-z0-9]))*)/', trigEngine = 'ecma', wordTrig = false },
     fmta('\\frac{<>}{<>}<>', { cap(1), i(1), i(0) }),

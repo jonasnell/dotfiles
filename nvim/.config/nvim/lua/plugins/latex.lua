@@ -28,6 +28,11 @@ vim.api.nvim_create_autocmd('FileType', {
       vim.notify('LaTeX render: ' .. (vim.wo.conceallevel > 0 and 'ON' or 'OFF'))
     end, { buf = ev.buf, desc = '[T]oggle [R]ender' })
 
+    vim.keymap.set('n', '<leader>p', require('plugins.markdown').paste_image_or_text, {
+      buf = ev.buf,
+      desc = 'Paste from clipboard (image -> ./figures)',
+    })
+
     -- Show $$ only while cursor is inside display math
     local shown = false
     vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
