@@ -63,10 +63,10 @@ layout {
 
     border {
         off
-        width 4
-        active-color "accent"
-        inactive-color "#505050"
-        urgent-color "#9b0000"
+        width 2
+        active-color "#5ad4e6"
+        inactive-color "#363537"
+        urgent-color "#fd9353"
     }
 
     // Play a border style when something happens. Events: focus, unfocus, click,
