@@ -45,6 +45,5 @@ dotfiles
 .local/share/plasma/plasmoids
 .local/share/plasma-layouts
 .local/share/fonts
-.local/share/applications/net.local.*.desktop
-.local/share/applications/app.zen_browser.zen.desktop
+.local/share/applications
 .local/bin/date-to-clipboard.sh
