@@ -3,7 +3,7 @@ vim.pack.add { 'https://github.com/MeanderingProgrammer/render-markdown.nvim' }
 require('render-markdown').setup {
   render_modes = true,
   completions = { blink = { enabled = true } },
-  latex = { enabled = false }, -- Handled by snacks.image
+  latex = { enabled = true, block = false, highlight = 'RenderMarkdownMath' }, -- Block math handled by snacks.image
   heading = {
     sign = false,
     position = 'inline',
@@ -31,6 +31,7 @@ local function set_markdown_hl()
     vim.api.nvim_set_hl(0, 'RenderMarkdownH' .. i, { fg = color, bold = true })
   end
   vim.api.nvim_set_hl(0, 'RenderMarkdownBullet', { fg = '#69676c' })
+  vim.api.nvim_set_hl(0, 'RenderMarkdownMath', { fg = '#f7f1ff', italic = true })
   vim.api.nvim_set_hl(0, 'RenderMarkdownCode', { bg = '#202020' })
   vim.api.nvim_set_hl(0, 'RenderMarkdownCodeBorder', { bg = '#202020' })
   vim.api.nvim_set_hl(0, 'RenderMarkdownCodeInline', { bg = '#202020', fg = '#9e9ca1' })

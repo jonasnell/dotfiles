@@ -6,17 +6,41 @@ vim.g.vimtex_indent_lists = {}
 
 vim.pack.add { 'https://github.com/lervag/vimtex' }
 
+local function set_tex_math_hl()
+  vim.api.nvim_set_hl(0, 'SnacksImageMath', { fg = '#f7f1ff' })
+  local style = { fg = '#f7f1ff', italic = true }
+  for _, group in ipairs {
+    'texMathZone',
+    'texMathZoneTI',
+    'texMathZoneLI',
+    'texMathSuper',
+    'texMathSub',
+    'texMathSuperSub',
+    'texMathSymbol',
+    'texMathOper',
+    'texCmdGreek',
+  } do
+    vim.api.nvim_set_hl(0, group, style)
+  end
+end
+
+set_tex_math_hl()
+vim.api.nvim_create_autocmd('ColorScheme', {
+  group = vim.api.nvim_create_augroup('custom-tex-math-hl', { clear = true }),
+  callback = set_tex_math_hl,
+})
+
 vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('user-latex', { clear = true }),
   pattern = { 'tex', 'plaintex' },
   callback = function(ev)
-    vim.b[ev.buf].snacks_image_attached = true -- Okular handles preview in .tex
     vim.opt_local.spell = true
     vim.opt_local.conceallevel = 2
 
     -- Keep \item literal while keeping fancy (\dots, etc.) enabled
     vim.schedule(function()
       if not vim.api.nvim_buf_is_valid(ev.buf) then return end
+      set_tex_math_hl()
       vim.api.nvim_buf_call(ev.buf, function()
         pcall(vim.api.nvim_command, 'syntax clear texCmdItem')
         vim.cmd 'syntax match texCmdItem "\\%#=1\\\\item\\>" nextgroup=texItemLabel'
@@ -184,6 +208,52 @@ end
 function M.in_math(_, trigger) return M.math_zone(trigger and #trigger or 0) ~= nil end
 function M.in_display_math(_, trigger) return M.math_zone(trigger and #trigger or 0) == 'display' end
 function M.in_text(_, trigger) return M.math_zone(trigger and #trigger or 0) == nil end
+
+local function in_block_math()
+  local ok, node = pcall(vim.treesitter.get_node, { ignore_injections = false })
+  if ok and node then
+    local cur = node
+    while cur do
+      local t = cur:type()
+      if t == 'displayed_equation' or t == 'math_environment' then return true end
+      cur = cur:parent()
+    end
+  end
+  return M.math_zone(0) == 'display'
+end
+
+-- Skip inline $...$ in snacks.image (render-markdown / VimTeX handle inline Unicode math)
+-- and float-preview the active block equation on hover in Normal and Insert mode
+local ok_snacks_doc, snacks_doc = pcall(require, 'snacks.image.doc')
+if ok_snacks_doc then
+  local orig_img = snacks_doc._img
+  snacks_doc._img = function(ctx)
+    local node = (ctx.pos or ctx.content) and (ctx.pos or ctx.content).node
+    if node and node:type() == 'inline_formula' then return end
+    return orig_img(ctx)
+  end
+
+  vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('user-math-hover', { clear = true }),
+    pattern = { 'markdown', 'tex', 'plaintex' },
+    callback = function(ev)
+      vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
+        buf = ev.buf,
+        callback = function()
+          if not in_block_math() then return end
+          if vim.fn.mode() ~= 'n' then snacks_doc.hover_close() end
+          Snacks.image.hover()
+        end,
+      })
+      vim.api.nvim_create_autocmd('CursorMovedI', {
+        buf = ev.buf,
+        callback = function()
+          if not in_block_math() then snacks_doc.hover_close() end
+        end,
+      })
+    end,
+  })
+end
 
 -- Let LuaSnip handle brackets and quotes in math mode
 local ok_npairs, npairs = pcall(require, 'nvim-autopairs')

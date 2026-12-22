@@ -53,6 +53,13 @@ require('blink.cmp').setup {
     default = { 'lsp', 'path', 'snippets', 'lazydev' },
     providers = {
       lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
+      lsp = {
+        should_show_items = function(ctx)
+          if vim.bo.filetype ~= 'markdown' then return true end
+          local before = ctx.line:sub(1, ctx.cursor[2])
+          return before:find '%[%[[^%]]*$' ~= nil or before:find '%]%([^%)]*$' ~= nil or before:find '%]%[[^%]]*$' ~= nil
+        end,
+      },
       snippets = { opts = { show_autosnippets = false } },
     },
   },

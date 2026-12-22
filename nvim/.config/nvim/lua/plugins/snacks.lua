@@ -27,6 +27,12 @@ require('snacks').setup {
       float = true,
       max_width = 80,
       max_height = 40,
+      -- Stop math rendering from covering blocks on updates (popup handled in plugins/latex.lua instead)
+      on_update_pre = function(p)
+        if not (p.opts.inline and p.opts.conceal and p.opts.range and p.buf == vim.api.nvim_get_current_buf()) then return end
+        local line = vim.api.nvim_win_get_cursor(0)[1]
+        p.hidden = line >= p.opts.range[1] and line <= p.opts.range[3]
+      end,
     },
     math = {
       enabled = true,
