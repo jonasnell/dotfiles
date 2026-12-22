@@ -53,6 +53,7 @@ neovim
 ninja-build
 perl-Image-ExifTool
 pipewire-devel
+pipx
 plasma-wallpapers-dynamic
 prename
 python3-devel

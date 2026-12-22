@@ -32,8 +32,17 @@ dnf repolist --enabled --quiet 2>/dev/null \
 flatpak list --app --columns=application 2>/dev/null \
   | sort -u > "$OUT_DIR/flatpak.txt"
 
-printf 'Updated %s (%d dnf, %d repos, %d flatpak)\n' \
+if command -v pipx >/dev/null 2>&1; then
+  pipx list --short 2>/dev/null \
+    | awk '{ print $1 }' \
+    | sort -u > "$OUT_DIR/pipx.txt"
+else
+  : > "$OUT_DIR/pipx.txt"
+fi
+
+printf 'Updated %s (%d dnf, %d repos, %d flatpak, %d pipx)\n' \
   "$OUT_DIR" \
   "$(wc -l < "$OUT_DIR/dnf.txt")" \
   "$(wc -l < "$OUT_DIR/repos.txt")" \
-  "$(wc -l < "$OUT_DIR/flatpak.txt")"
+  "$(wc -l < "$OUT_DIR/flatpak.txt")" \
+  "$(wc -l < "$OUT_DIR/pipx.txt")"

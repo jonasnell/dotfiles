@@ -11,7 +11,7 @@ Personal configuration files managed with [GNU Stow](https://www.gnu.org/softwar
 - konveyor - Konveyor KDE Plasma scrolling window manager (KWin effect)
 - **nvim** – Neovim setup
 - **obsidian** - Obsidian settings, plugins and snippets
-- **packages** - Lists of manually installed DNF packages, extra repos, and Flatpak apps (updated via `pkg-dump`)
+- **packages** - Lists of manually installed DNF packages, extra repos, Flatpak apps, and pipx packages (updated via `pkg-dump`)
 - **restic** - Daily encrypted backup configuration and systemd user timer (Google Drive via `rclone`)
 - **scripts** - Helper scripts (`pkg-dump`, `plasma-layout`, `restic-backup`, `tmux-sessionizer`, `vault-sync`)
 - **starship** – Starship prompt config
