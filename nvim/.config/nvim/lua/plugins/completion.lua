@@ -18,6 +18,14 @@ require('luasnip.loaders.from_lua').lazy_load {
 
 local prose_filetypes = { markdown = true, tex = true, plaintex = true, text = true }
 
+local function in_comment_or_string()
+  local pos = vim.api.nvim_win_get_cursor(0)
+  local ok, node = pcall(vim.treesitter.get_node, { pos = { pos[1] - 1, math.max(0, pos[2] - 1) } })
+  if not ok or not node then return false end
+  local t = node:type()
+  return t:find 'comment' ~= nil or t:find 'string' ~= nil
+end
+
 require('blink.cmp').setup {
   keymap = {
     preset = 'enter',
@@ -46,6 +54,16 @@ require('blink.cmp').setup {
   },
   appearance = { nerd_font_variant = 'mono' },
   completion = {
+    menu = {
+      auto_show = function(ctx, items)
+        if ctx.trigger.kind == 'trigger_character' then return true end
+        if not in_comment_or_string() then return true end
+        for _, item in ipairs(items) do
+          if item.source_id == 'path' then return true end
+        end
+        return false
+      end,
+    },
     ghost_text = { enabled = true, show_without_menu = false },
     documentation = { auto_show = true, auto_show_delay_ms = 200 },
   },
