@@ -8,6 +8,9 @@ Projects
 dotfiles
 .ssh
 .gnupg
+.gemini
+.config/git
+.bash_history
 .config/rclone/rclone.conf
 
 # Core Plasma & KWin
