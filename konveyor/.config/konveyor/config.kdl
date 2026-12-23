@@ -340,6 +340,7 @@ window-rule {
 
 binds {
     Mod+NumberSign hotkey-overlay-title="Show Shortcut Cheatsheet" { show-hotkey-overlay; }
+    Mod+Z hotkey-overlay-title="Konveyor Settings" { spawn "kcmshell6" "kcm_konveyor"; }
 
     // Meta+W opens Konveyor's overview instead of KDE's Overview while `overview` is on; Meta+G still opens
     // KDE's grid of every desktop, with its search field.
