@@ -79,6 +79,13 @@ unpin() {
 update() {
     sudo dnf upgrade --refresh "$@" || return $?
 
+    local taskbar_src="$HOME/.local/share/konveyor/source/widgets/taskbar/plasmoids/org.devl0rd.taskbar"
+    local taskbar_dst="$HOME/.local/share/plasma/plasmoids/org.devl0rd.taskbar"
+    if [[ -d "$taskbar_src" && -d "$taskbar_dst" ]] && ! diff -rq "$taskbar_src" "$taskbar_dst" >/dev/null 2>&1; then
+        printf '────────────────────\n'
+        kpackagetool6 -t Plasma/Applet -u "$taskbar_src"
+    fi
+
     printf '────────────────────\n'
 
     flatpak update -y || return $?
