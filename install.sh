@@ -46,7 +46,7 @@ fi
 
 if [[ ${#STOW_PACKAGES[@]} -gt 0 ]]; then
     # Pre-create parent directories so Stow doesn't symlink whole folders
-    mkdir -p "$HOME/.config" "$HOME/.config/restic" "$HOME/.config/systemd/user" "$HOME/.local/bin" "$HOME/.local/share" "$HOME/.local/share/vicinae" "$HOME/Vault/.obsidian/plugins"
+    mkdir -p "$HOME/.config" "$HOME/.config/konveyor" "$HOME/.config/restic" "$HOME/.config/systemd/user" "$HOME/.local/bin" "$HOME/.local/share" "$HOME/.local/share/vicinae" "$HOME/Vault/.obsidian/plugins"
 
     echo "Installing dotfiles (${STOW_PACKAGES[*]})..."
     for pkg in "${STOW_PACKAGES[@]}"; do
@@ -60,6 +60,7 @@ if [[ ${#STOW_PACKAGES[@]} -gt 0 ]]; then
             fi
         done < <(find "$pkg" -mindepth 1 -maxdepth 4 \
             ! -path "$pkg/.config" \
+            ! -path "$pkg/.config/konveyor" \
             ! -path "$pkg/.config/restic" \
             ! -path "$pkg/.config/systemd" \
             ! -path "$pkg/.config/systemd/user" \
