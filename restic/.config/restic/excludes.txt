@@ -6,3 +6,28 @@ target
 .gradle
 .cache
 *.tmp
+
+# Heavy browser & Electron app dirs in ~/.config
+.config/Code
+.config/discord
+.config/BraveSoftware
+.config/Codex
+.config/mozilla
+
+# Generic Chromium / Electron cache dirs
+Cache
+Code Cache
+GPUCache
+GPUPersistentCache
+CachedData
+CachedExtensionVSIXs
+DawnWebGPUCache
+DawnGraphiteCache
+WebStorage
+Service Worker
+blob_storage
+Crash Reports
+Crashpad
+component_crx_cache
+WidevineCdm
+WasmTtsEngine

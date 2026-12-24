@@ -9,38 +9,16 @@ dotfiles
 .ssh
 .gnupg
 .gemini
-.config/git
 .bash_history
-.config/rclone/rclone.conf
 
-# Core Plasma & KWin
-.config/kdeglobals
-.config/plasma-localerc
-.config/mimeapps.list
-.config/kwinrc
-.config/kwinrulesrc
-.config/kglobalshortcutsrc
-.config/kscreenlockerrc
-.config/kdynamicwallpaperrc
-.config/powerdevilrc
-.config/kcminputrc
-.config/krunnerrc
-.config/klipperrc
-.config/plasmanotifyrc
-.config/kiorc
-.config/ktrashrc
-.config/plasmashellrc
-.config/plasma-org.kde.plasma.desktop-appletsrc
+# App & desktop configs (heavy browser/Electron dirs excluded in excludes.txt)
+.config
 
-# Default KDE apps
-.config/dolphinrc
-.config/spectaclerc
-.config/okularpartrc
+# Default KDE app data
 .local/share/user-places.xbel
 .local/share/dolphin/view_properties
 
 # Custom Plasma assets, fonts & local shortcuts
-.config/plasma-workspace/env
 .local/lib64
 .local/src
 .local/share/color-schemes
