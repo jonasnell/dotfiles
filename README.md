@@ -44,3 +44,24 @@ cd ~/dotfiles
 ./install.sh --all   # Install all $HOME configs plus keyd
 ```
 
+## Dependencies
+
+### Restoring all packages (Fedora)
+
+Package lists are tracked in `packages/` and updated with `pkg-dump`:
+
+```bash
+xargs -a packages/dnf.txt sudo dnf install
+xargs -a packages/flatpak.txt flatpak install -y
+xargs -a packages/pipx.txt -n1 pipx install
+```
+
+### Neovim external tools
+
+Plugins and LSPs self-install via `vim.pack` and Mason. If setting up Neovim on a machine without restoring `packages/`, install:
+
+- **Search & navigation**: `ripgrep` (`rg`), `fd-find` (`fd`), `fzf`
+- **Plugin builds**: `make`, `gcc` (`telescope-fzf-native`, `LuaSnip` `jsregexp`), `tree-sitter-cli`
+- **Git**: `lazygit`
+- **Markdown & LaTeX**: `ImageMagick` (`magick`), `ghostscript` (`gs`), TeX Live (`pdflatex`, `latexmk`, `texlive-standalone`, `texlive-varwidth`, `tex-preview`), `pylatexenc` (via `pipx`, for inline Markdown math), `wl-clipboard` (image paste), `okular` + `qdbus-qt6` (PDF preview and page turning)
+- **Font**: `CaskaydiaMono Nerd Font`
