@@ -5,6 +5,7 @@ Documents
 Vault
 Pictures
 Projects
+Templates
 dotfiles
 .ssh
 .gnupg

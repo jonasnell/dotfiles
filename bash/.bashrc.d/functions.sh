@@ -5,6 +5,37 @@ mkcd() {
     mkdir -p "$1" && cd "$1"
 }
 
+# Create a LaTeX project from ~/Templates/latex
+texinit() {
+    if [[ $# -lt 1 ]]; then
+        printf 'Usage: texinit <dir> [template]\n' >&2
+        return 1
+    fi
+    local tpl_root="$HOME/Templates/latex" dest="$1" tpl="${2:-}"
+    if [[ -e "$dest" ]]; then
+        printf 'Already exists: %s\n' "$dest" >&2
+        return 1
+    fi
+    if [[ -z "$tpl" ]]; then
+        local -a tpls=()
+        local d
+        for d in "$tpl_root"/*/; do
+            [[ -d "$d" ]] && tpls+=("$(basename "$d")")
+        done
+        if [[ ${#tpls[@]} -eq 0 ]]; then
+            printf 'No templates in ~/Templates/latex.\n' >&2
+            return 1
+        fi
+        tpl="$(printf '%s\n' "${tpls[@]}" | fzf --reverse --prompt='template > ' --border=none)" || return 0
+    fi
+    if [[ ! -d "$tpl_root/$tpl" ]]; then
+        printf 'Template not found: %s\n' "$tpl" >&2
+        return 1
+    fi
+    cp -r "$tpl_root/$tpl" "$dest" || return $?
+    cd "$dest" || return $?
+}
+
 # Extract archives and print the underlying command
 extract() {
     if [[ $# -eq 0 ]]; then
