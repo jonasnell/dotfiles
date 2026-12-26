@@ -92,7 +92,7 @@ local manual = {
   s(
     { trig = 'beg', wordTrig = true },
     fmta('\\begin{<>}\n<>\n\\end{<>}', { i(1), i(0), rep(1) }),
-    { condition = in_math, callbacks = show_blink }
+    { condition = function() return in_math() or is_tex_buf() end, callbacks = show_blink }
   ),
 
   -- References & citations
